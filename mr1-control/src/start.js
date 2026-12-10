@@ -1,5 +1,7 @@
 import { mountNativeControlPanel } from './native-control-panel.js';
-import { buildFirstRunGuide, getFirstRunHardware, calculateScaleCandidate } from './first-run-guide.js';
+import { buildFirstRunGuide, getFirstRunHardware } from './first-run-guide.js';
+import { mountFirstRunCalibration } from './first-run-calibration.js';
+import { OCTOPUS_FIRMWARE_CANDIDATE } from './wiring-installation.js';
 import { mountFirstRunEvidence } from './first-run-evidence.js';
 import { parseGcodeProgramAsync } from './gcode-parser-client.js';
 import './start.css';
@@ -7,8 +9,7 @@ import './start.css';
 const $ = selector => document.querySelector(selector);
 const hardware = getFirstRunHardware();
 let snapshot = null, currentView = 'wire', reviewedSource = null, guide = buildFirstRunGuide();
-let evidenceUI = null, helpPending = false, serviceAvailable = false;
-let scaleBinding = null;
+let evidenceUI = null, calibrationUI = null, helpPending = false, serviceAvailable = false;
 const fixed = value => Number.isFinite(value) ? value.toFixed(3) : '—';
 const card = (className, regions, html) => {
   const element = document.createElement('section');
@@ -39,8 +40,6 @@ const controls = mountNativeControlPanel({
     $('#service-state').textContent = error?.serviceStopped ? 'Local service closed' : 'Local service unavailable';
     $('#service-error').hidden = false;
     $('#service-error').textContent = 'The local controller is unavailable. On the machine PC, start START-MR1-NATIVE.cmd (installed package) or START-MR1-SOURCE.cmd (source checkout). The startup check shows any missing installation files.';
-    scaleBinding = null;
-    if ($('#scale-current')) { $('#scale-current').value = ''; $('#scale-result').textContent = 'Readback unavailable. Reconnect before using a scale candidate.'; }
     updatePositions();
   },
 });
@@ -50,8 +49,11 @@ const wire = card('wire-card', 'wire', `<p class="eyebrow">FINISH THE WIRING</p>
   <table><thead><tr><th>Home switch</th><th>Octopus signal</th><th>MCU pin</th></tr></thead><tbody id="endstop-map"></tbody></table>
   <p class="callout">Identify the switch before connecting it. Powered stock wiring must use the qualified isolated circuit. A shared Y-right / Z output must be separated into independent inputs.</p>
   <div class="link-row"><a href="/wiring/visual/index.html#octopus" target="_blank" rel="noopener">Open exact wiring guide ↗</a><button type="button" id="wire-to-setup">Continue to setup →</button></div>
+  <details><summary>Controller firmware file</summary><p id="firmware-status"></p><div class="link-row"><a id="firmware-download" download="firmware.bin">Download the bundled firmware</a><a href="/firmware/octopus-pro-v1.1-f429-mr1/README.txt" target="_blank" rel="noopener">Board-only flash instructions ↗</a></div><p class="native-note">Use the exact V1.1 / F429 board and stock 32 KB SD bootloader. Read the board-only power instructions before flashing. A verified download does not prove what is installed on the board.</p></details>
   <details><summary>Existing hardware baseline</summary><p id="power-baseline"></p><p id="driver-baseline"></p><p id="direction-baseline"></p><p id="home-rule"></p><p id="logic-rule"></p></details>`);
 panel.querySelector('.native-connection').after(wire);
+$('#firmware-download').href = OCTOPUS_FIRMWARE_CANDIDATE.downloadPath;
+$('#firmware-status').textContent = `${OCTOPUS_FIRMWARE_CANDIDATE.candidateId} · ${OCTOPUS_FIRMWARE_CANDIDATE.bytes.toLocaleString()} bytes · physical flash unverified`;
 for (const input of hardware.endstops) {
   const row = document.createElement('tr');
   for (const text of [input.axis, `${input.connector} SIG`, input.gpio]) { const td = document.createElement('td'); td.textContent = text; row.append(td); }
@@ -64,13 +66,9 @@ $('#home-rule').textContent = hardware.homeRule; $('#logic-rule').textContent = 
 const position = document.createElement('div'); position.className = 'position-readout';
 position.innerHTML = `<div class="position-heading"><span>Work position · mm</span><small id="position-status">No live position</small></div><div class="position-axes">${['x','y','z'].map(axis => `<div><span>${axis.toUpperCase()}</span><output id="position-${axis}">—</output></div>`).join('')}</div>`;
 panel.querySelector('.native-connection').append(position);
-const tune = card('tune-card', 'setup', `<p class="eyebrow">CHECK MEASURED TRAVEL</p><h2>Verify the distance before increasing speed</h2>
-  <p>Use the bounded jog for your current test stage, measure actual travel, then calculate a scale candidate. This form never moves the axis or writes a setting.</p>
-  <div class="native-row"><label>Axis<select id="scale-axis"><option value="x">X · $100</option><option value="y">Y · $101</option><option value="z">Z · $102</option></select></label><label>Current scale, steps/mm<input id="scale-current" type="number" min="0.000001" step="any" placeholder="Controller readback"></label></div>
-  <p id="scale-baseline" class="native-note"></p><div class="native-row"><label>Commanded travel, mm<input id="scale-commanded" type="number" min="0.000001" step="any" placeholder="Actual jog command"></label><label>Measured travel, mm<input id="scale-measured" type="number" min="0.000001" step="any" placeholder="Your measurement"></label></div>
-  <button type="button" id="calculate-scale">Calculate candidate</button><p id="scale-result" role="status">No measurement entered.</p>
-  <p class="native-note">A correction changes the controller profile and invalidates earlier calibration evidence. Record the candidate for a reviewed controller-profile update, then reconnect, read back and remeasure. Applying that profile change is not available on this page. Matching travel needs no scale change.</p>`);
+const tune = card('tune-card', 'setup', '');
 panel.querySelector('[data-commissioning]').after(tune);
+calibrationUI = mountFirstRunCalibration({ root: tune, getSnapshot: () => serviceAvailable ? snapshot : { ...snapshot, linkLost:true }, request: controls.calibration });
 const evidence = card('evidence-card', 'setup', '<p class="eyebrow">RECORD THE ACTUAL CHECK</p><h2>Setup evidence</h2><div id="first-run-evidence"></div>');
 tune.after(evidence);
 evidenceUI = mountFirstRunEvidence({ root: $('#first-run-evidence'), getSnapshot: () => snapshot, onLoad: bundle => controls.loadEvidence(bundle) });
@@ -94,6 +92,7 @@ function updatePositions() {
   const metric = snapshot?.preflight?.settings?.some(setting => setting.id === 13 && setting.actual === 0 && setting.status === 'PASS');
   for (const axis of ['x','y','z']) $(`#position-${axis}`).textContent = fresh && metric ? fixed(status.position?.work?.[axis]) : '—';
   $('#position-status').textContent = fresh && metric ? (status.homing?.complete ? 'Homed · live' : 'Not fully homed · live') : 'No verified live position';
+  calibrationUI?.render();
 }
 function updateRunReview() {
   const run = panel.querySelector('[data-command="run"]');
@@ -110,22 +109,8 @@ function update() {
     $('#service-state').textContent = snapshot?.connected ? (snapshot.armed ? 'Controller armed' : 'Controller connected · disarmed') : 'Local service ready · board disconnected';
   }
   $('#advanced-link').setAttribute('aria-disabled', snapshot?.armed || snapshot?.busy ? 'true' : 'false');
-  const binding = serviceAvailable && snapshot?.connected && snapshot?.preflight?.preflightPassed && !snapshot?.fault ? `${snapshot.port}:${snapshot.preflight?.configurationFingerprint}` : null;
-  if (binding !== scaleBinding) { scaleBinding = binding; scaleBaseline(); }
   evidenceUI?.render(); updatePositions(); updateRunReview(); updateHelpButton();
 }
-function scaleBaseline() {
-  const axis = $('#scale-axis').value;
-  $('#scale-baseline').textContent = `Configured baseline: ${hardware.baselineScales[axis]} steps/mm. This is not a measured calibration.`;
-  const value = snapshot?.preflight?.settings?.find(setting => setting.id === { x:100,y:101,z:102 }[axis])?.actual;
-  $('#scale-current').value = serviceAvailable && snapshot?.connected && snapshot?.preflight?.preflightPassed && !snapshot?.fault && Number.isFinite(value) ? value : '';
-  $('#scale-result').textContent = 'No measurement entered.';
-}
-$('#scale-axis').addEventListener('change', scaleBaseline);
-$('#calculate-scale').addEventListener('click', () => {
-  const result = calculateScaleCandidate({ currentScale: Number($('#scale-current').value), commandedDistance: Number($('#scale-commanded').value), measuredDistance: Number($('#scale-measured').value) });
-  $('#scale-result').textContent = result.ok ? `Candidate: ${result.candidateScale.toFixed(6)} steps/mm (${result.changePercent >= 0 ? '+' : ''}${result.changePercent.toFixed(3)}%). ${result.note} ${(result.warnings ?? []).join(' ')}` : result.errors.join(' ');
-});
 $('#wire-to-setup').addEventListener('click', () => showView('setup'));
 for (const button of document.querySelectorAll('[data-view]')) button.addEventListener('click', () => showView(button.dataset.view));
 $('#next-action').addEventListener('click', () => {
@@ -136,7 +121,7 @@ $('#next-action').addEventListener('click', () => {
   const target = guide.nextAction.target;
   if (guide.nextAction.stageId) controls.selectStage(guide.nextAction.stageId);
   showView(target === 'wiring' ? 'wire' : target === 'program' ? 'cut' : 'setup');
-  const selector = target === 'wiring' ? '.wire-card' : target === 'program' ? '.native-program-controls' : target === 'commissioning' || target === 'recovery' ? '[data-commissioning]' : '.native-connection';
+  const selector = target === 'calibration' ? '.tune-card' : target === 'wiring' ? '.wire-card' : target === 'program' ? '.native-program-controls' : target === 'commissioning' || target === 'recovery' ? '[data-commissioning]' : '.native-connection';
   const element = panel.querySelector(selector); if (element?.tagName === 'DETAILS') element.open = true;
   element?.scrollIntoView({ behavior:'smooth', block:'start' });
 });
@@ -191,6 +176,6 @@ $('#help-form').addEventListener('submit', async event => {
   } catch (error) { $('#help-status').textContent = `Local AI unavailable: ${error.message}`; }
   finally { helpPending = false; updateHelpButton(); }
 });
-scaleBaseline(); showView('wire'); updateRunReview();
+showView('wire'); updateRunReview();
 const positionTimer = setInterval(updatePositions, 250);
 window.addEventListener('beforeunload', () => clearInterval(positionTimer));

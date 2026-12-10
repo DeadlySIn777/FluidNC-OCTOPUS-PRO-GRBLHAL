@@ -15,9 +15,10 @@ import { createNativeCommissioning } from './native-commissioning.mjs';
 import { planNativeWorkflow, executeNativeWorkflow } from './native-workflows.mjs';
 import { verifyNativeFirmware } from './native-firmware.mjs';
 import { createMachineHelp } from './machine-help.mjs';
+import { createNativeCalibration } from './native-calibration.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.glb': 'model/gltf-binary', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.jpg': 'image/jpeg', '.bin': 'application/octet-stream' };
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.txt': 'text/plain; charset=utf-8', '.glb': 'model/gltf-binary', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.jpg': 'image/jpeg', '.bin': 'application/octet-stream' };
 function json(res, code, body) { res.writeHead(code, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' }); res.end(JSON.stringify(body)); }
 async function body(req) {
   // Decode once: a multibyte character may be split across chunks.
@@ -91,7 +92,18 @@ export async function createNativeServer(options = {}) {
   };
   const commissioning = await createNativeCommissioning({ controller, directory: journalDirectory,
     firmwareSha256: firmwareArtifact.sha256, audit, journalReady: () => journalReady });
-  controller.authorizeCommand = (action, args, options) => commissioning.authorize(action, args, options);
+  const calibration = await createNativeCalibration({ controller, directory: journalDirectory, baseProfile: profile,
+    firmwareSha256: firmwareArtifact.sha256, audit, journalReady: () => journalReady,
+    getCommissioningState: () => commissioning.snapshot(),
+    invalidateQualification: reason => {
+      qualification = null; controller.motionQualified = false; commissioning.revoke(reason);
+    } });
+  // Restores local expectations only. Startup never writes settings to a board.
+  controller.profile = calibration.effectiveProfile();
+  controller.authorizeCommand = (action, args, options) => {
+    calibration.assertReady();
+    return commissioning.authorize(action, args, options);
+  };
   controller.beforeWrite = event => audit('native.command', event);
   controller.on('telemetry', status => {
     if (controller.preflight?.settings.some(s => s.id === 13 && s.actual === 0 && s.status === 'PASS')) emit('telemetry', status);
@@ -111,6 +123,7 @@ export async function createNativeServer(options = {}) {
   };
   const cancelAuthority = reason => {
     authorityEpoch++;
+    calibration.cancel();
     if (mutation) mutation.cancelled = reason;
   };
   const scopedMutation = async (req, url, input, operation) => {
@@ -152,7 +165,7 @@ export async function createNativeServer(options = {}) {
         if (req.method === 'GET') {
           if (url.pathname === '/api/help/models') return json(res, 200, await machineHelp.models());
           if (url.pathname === '/api/ports') return json(res, 200, await listPorts());
-          if (url.pathname === '/api/state') return json(res, 200, { ...controller.snapshot(), journalReady, reconciliation, qualification, firmwareArtifact, commissioning: commissioning.snapshot(), installationRoot: ROOT });
+          if (url.pathname === '/api/state') return json(res, 200, { ...controller.snapshot(), journalReady, reconciliation, qualification, firmwareArtifact, commissioning: commissioning.snapshot(), calibration: calibration.snapshot(), installationRoot: ROOT });
           if (url.pathname === '/health') return json(res, 200, bridge());
           if (url.pathname === '/controller/preflight') return json(res, 200, controller.preflight ?? pendingControllerPreflight('DISCONNECTED'));
           if (url.pathname === '/latency/ping') return json(res, 200, { protocol: 'mr1-latency-ping-v1', serverReceivedEpochMs: requestReceivedEpochMs,
@@ -211,8 +224,17 @@ export async function createNativeServer(options = {}) {
           const result = await scope.dispatch(operation); scope.check();
           return json(res, 200, result);
         };
-        if (url.pathname === '/api/commissioning/evidence') return respond(() => commissioning.loadEvidence(input.bundle));
-        if (url.pathname === '/api/commissioning/begin') return respond(() => commissioning.begin(input));
+        if (url.pathname === '/api/calibration/prepare') return respond(() => calibration.prepare(input, { check: () => scope.check() }));
+        if (url.pathname === '/api/calibration/apply') return respond(() => calibration.apply(input, { check: () => scope.check() }));
+        if (url.pathname === '/api/calibration/bind') return respond(() => calibration.bind(input, { check: () => scope.check() }));
+        if (url.pathname === '/api/calibration/restore') return respond(() => calibration.restore(input, { check: () => scope.check() }));
+        if (url.pathname === '/api/calibration/cancel') return respond(() => { calibration.cancel(); return calibration.snapshot(); });
+        if (url.pathname === '/api/commissioning/evidence') return respond(async () => {
+          const calibratedMachine = calibration.snapshot().profile?.machineId;
+          if (calibratedMachine && (await parseCommissioningBundle(input.bundle)).record.machineId !== calibratedMachine) throw new Error('The evidence belongs to a different machine than the saved scale profile.');
+          scope.check(); return commissioning.loadEvidence(input.bundle);
+        });
+        if (url.pathname === '/api/commissioning/begin') return respond(() => { calibration.assertReady(); return commissioning.begin(input); });
         if (url.pathname === '/api/commissioning/end') return respond(() => commissioning.end());
         if (url.pathname === '/api/commissioning/restore') return respond(() => commissioning.restore(input));
         if (url.pathname === '/api/workflow/plan') {
@@ -236,13 +258,14 @@ export async function createNativeServer(options = {}) {
         }
         if (url.pathname === '/api/qualification') {
           const validate = () => {
-            scope.check(); controller.fresh(); controller.outputsStopped();
+            scope.check(); calibration.assertReady(); controller.fresh(); controller.outputsStopped();
             if (controller.armed || controller.busy || controller.status.state.name !== 'Idle' || controller.status.pins.active
               || !journalReady || !controller.preflight?.preflightPassed || controller.preflight.counts.warnings) throw new Error('Connect an idle verified controller before importing commissioning evidence.');
             if (commissioning.snapshot().recovery.required || commissioning.snapshot().session) throw new Error('End commissioning and restore production settings first.');
           };
           validate();
           const bundle = await parseCommissioningBundle(input.bundle);
+          if (calibration.snapshot().profile && bundle.record.machineId !== calibration.snapshot().profile.machineId) throw new Error('The qualification belongs to a different machine than the saved scale profile.');
           const checkedFirmware = await verifyNativeFirmware(webRoot);
           validate();
           const context = { machineId: bundle.record.machineId, controllerFingerprint: controller.preflight.configurationFingerprint,

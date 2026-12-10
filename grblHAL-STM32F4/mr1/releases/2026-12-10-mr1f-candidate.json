@@ -1,0 +1,587 @@
+{
+  "acceptance": {
+    "commissioned": false,
+    "deployedAcceptanceChanged": false,
+    "flashed": false,
+    "physicalTestsPassed": false
+  },
+  "artifacts": [
+    {
+      "bytes": 221864,
+      "fileName": "firmware.bin",
+      "sha256": "d7960ef8e277e254b89c14d3cb066f6fc53dccc2b0c211dd13ceb18560b1c5d1"
+    },
+    {
+      "bytes": 382260,
+      "fileName": "firmware.elf",
+      "sha256": "6e85ea4ccb9a7a7fb6c4276a58cfda9b34c2f084b3254b7f7b50d53050edc2c5"
+    },
+    {
+      "bytes": 992611,
+      "fileName": "firmware.map",
+      "sha256": "770c7eb58cc889b512ff6ccd2a350c6eb008f245fb43c0822295f9f0a4895604"
+    },
+    {
+      "bytes": 28006400,
+      "fileName": "source-snapshot.tar",
+      "sha256": "28678c64160b4f5ff95e49e2afcf7492bbc817b4c1790ba8fafcf0a896a905f0"
+    },
+    {
+      "bytes": 136667,
+      "fileName": "source-inputs.json",
+      "sha256": "d311d21326bcedab1fb3dc69d9594f535fc62c1970b784ff3409d1ae844faf66"
+    },
+    {
+      "bytes": 12871,
+      "fileName": "build-result.json",
+      "sha256": "323c5f0f775ba72f88dcc069e8ab12e30db5eb51c6a10b70aa26629d46807251"
+    },
+    {
+      "bytes": 111,
+      "fileName": "builder-tests.txt",
+      "sha256": "d26765b14513aa017d7225eec227ccf9bf6a0901bafd2867e932d6b9a055315d"
+    }
+  ],
+  "binary": {
+    "applicationOrigin": "0x08008000",
+    "bootloaderBytesReserved": 32768,
+    "bytes": 221864,
+    "currentAlarmProtocolMarkersPresent": true,
+    "elfSha256": "6e85ea4ccb9a7a7fb6c4276a58cfda9b34c2f084b3254b7f7b50d53050edc2c5",
+    "initialStackPointer": "0x20030000",
+    "mapSha256": "770c7eb58cc889b512ff6ccd2a350c6eb008f245fb43c0822295f9f0a4895604",
+    "rawImageMatchesElf": true,
+    "reportedFlashBytes": 221416,
+    "reportedRamBytes": 26556,
+    "resetVector": "0x08032D2D",
+    "sections": [
+      {
+        "bytes": 428,
+        "lma": "0x08008000",
+        "name": ".isr_vector",
+        "vma": "0x08008000"
+      },
+      {
+        "bytes": 175080,
+        "lma": "0x080081B0",
+        "name": ".text",
+        "vma": "0x080081B0"
+      },
+      {
+        "bytes": 41152,
+        "lma": "0x08032D98",
+        "name": ".rodata",
+        "vma": "0x08032D98"
+      },
+      {
+        "bytes": 0,
+        "lma": "0x0803CE58",
+        "name": ".ARM.extab",
+        "vma": "0x0803CE58"
+      },
+      {
+        "bytes": 8,
+        "lma": "0x0803CE58",
+        "name": ".ARM",
+        "vma": "0x0803CE58"
+      },
+      {
+        "bytes": 0,
+        "lma": "0x0803CE60",
+        "name": ".preinit_array",
+        "vma": "0x0803CE60"
+      },
+      {
+        "bytes": 4,
+        "lma": "0x0803CE60",
+        "name": ".init_array",
+        "vma": "0x0803CE60"
+      },
+      {
+        "bytes": 4,
+        "lma": "0x0803CE64",
+        "name": ".fini_array",
+        "vma": "0x0803CE64"
+      },
+      {
+        "bytes": 5184,
+        "lma": "0x0803CE68",
+        "name": ".data",
+        "vma": "0x20000000"
+      },
+      {
+        "bytes": 0,
+        "lma": "0x10000000",
+        "name": ".ccmram",
+        "vma": "0x10000000"
+      },
+      {
+        "bytes": 21372,
+        "lma": "0x20001440",
+        "name": ".bss",
+        "vma": "0x20001440"
+      },
+      {
+        "bytes": 16388,
+        "lma": "0x200067BC",
+        "name": "._user_heap_stack",
+        "vma": "0x200067BC"
+      },
+      {
+        "bytes": 42,
+        "lma": "0x00000000",
+        "name": ".ARM.attributes",
+        "vma": "0x00000000"
+      },
+      {
+        "bytes": 126,
+        "lma": "0x00000000",
+        "name": ".comment",
+        "vma": "0x00000000"
+      },
+      {
+        "bytes": 8876,
+        "lma": "0x00000000",
+        "name": ".debug_frame",
+        "vma": "0x00000000"
+      }
+    ],
+    "sha256": "d7960ef8e277e254b89c14d3cb066f6fc53dccc2b0c211dd13ceb18560b1c5d1"
+  },
+  "buildResultSha256": "323c5f0f775ba72f88dcc069e8ab12e30db5eb51c6a10b70aa26629d46807251",
+  "builder": {
+    "path": "tools/build-mr1-release.py",
+    "sha256": "330794183208bb2c9c6c42b314ff1815e8c212084e10c7b77d37827a30025a7d"
+  },
+  "builds": [
+    {
+      "binary": {
+        "applicationOrigin": "0x08008000",
+        "bootloaderBytesReserved": 32768,
+        "bytes": 221864,
+        "currentAlarmProtocolMarkersPresent": true,
+        "elfSha256": "6e85ea4ccb9a7a7fb6c4276a58cfda9b34c2f084b3254b7f7b50d53050edc2c5",
+        "initialStackPointer": "0x20030000",
+        "mapSha256": "770c7eb58cc889b512ff6ccd2a350c6eb008f245fb43c0822295f9f0a4895604",
+        "rawImageMatchesElf": true,
+        "resetVector": "0x08032D2D",
+        "sections": [
+          {
+            "bytes": 428,
+            "lma": "0x08008000",
+            "name": ".isr_vector",
+            "vma": "0x08008000"
+          },
+          {
+            "bytes": 175080,
+            "lma": "0x080081B0",
+            "name": ".text",
+            "vma": "0x080081B0"
+          },
+          {
+            "bytes": 41152,
+            "lma": "0x08032D98",
+            "name": ".rodata",
+            "vma": "0x08032D98"
+          },
+          {
+            "bytes": 0,
+            "lma": "0x0803CE58",
+            "name": ".ARM.extab",
+            "vma": "0x0803CE58"
+          },
+          {
+            "bytes": 8,
+            "lma": "0x0803CE58",
+            "name": ".ARM",
+            "vma": "0x0803CE58"
+          },
+          {
+            "bytes": 0,
+            "lma": "0x0803CE60",
+            "name": ".preinit_array",
+            "vma": "0x0803CE60"
+          },
+          {
+            "bytes": 4,
+            "lma": "0x0803CE60",
+            "name": ".init_array",
+            "vma": "0x0803CE60"
+          },
+          {
+            "bytes": 4,
+            "lma": "0x0803CE64",
+            "name": ".fini_array",
+            "vma": "0x0803CE64"
+          },
+          {
+            "bytes": 5184,
+            "lma": "0x0803CE68",
+            "name": ".data",
+            "vma": "0x20000000"
+          },
+          {
+            "bytes": 0,
+            "lma": "0x10000000",
+            "name": ".ccmram",
+            "vma": "0x10000000"
+          },
+          {
+            "bytes": 21372,
+            "lma": "0x20001440",
+            "name": ".bss",
+            "vma": "0x20001440"
+          },
+          {
+            "bytes": 16388,
+            "lma": "0x200067BC",
+            "name": "._user_heap_stack",
+            "vma": "0x200067BC"
+          },
+          {
+            "bytes": 42,
+            "lma": "0x00000000",
+            "name": ".ARM.attributes",
+            "vma": "0x00000000"
+          },
+          {
+            "bytes": 126,
+            "lma": "0x00000000",
+            "name": ".comment",
+            "vma": "0x00000000"
+          },
+          {
+            "bytes": 8876,
+            "lma": "0x00000000",
+            "name": ".debug_frame",
+            "vma": "0x00000000"
+          }
+        ],
+        "sha256": "d7960ef8e277e254b89c14d3cb066f6fc53dccc2b0c211dd13ceb18560b1c5d1"
+      },
+      "compile": {
+        "exitCode": 0,
+        "log": "build-a/build.txt",
+        "logSha256": "dfe962c3b726be3e4a73740b87dea93407e7a6d031ea811483944062676a0de6"
+      },
+      "configurationSha256": "074cdebd95ae9d572c6f3b55256cb1fdb8c7d57e3e3f137b3f3a3d48fcc4bcb8",
+      "label": "build-a",
+      "profileAfter": {
+        "exitCode": 0,
+        "log": "build-a/profile-after.txt",
+        "logSha256": "e9ddf29509f2c62e4c058a6a42a3f85845bb22a919a0c2b78eeff41db6fc01e0"
+      }
+    },
+    {
+      "binary": {
+        "applicationOrigin": "0x08008000",
+        "bootloaderBytesReserved": 32768,
+        "bytes": 221864,
+        "currentAlarmProtocolMarkersPresent": true,
+        "elfSha256": "04a59ee5db75f4e97e8a998a6ddd1f37b2ff419d1032fe6165df3957e5800497",
+        "initialStackPointer": "0x20030000",
+        "mapSha256": "2ecd8e18afcc9656010281451d764d2aab362f9b427c622d30203cec1ef638b1",
+        "rawImageMatchesElf": true,
+        "resetVector": "0x08032D2D",
+        "sections": [
+          {
+            "bytes": 428,
+            "lma": "0x08008000",
+            "name": ".isr_vector",
+            "vma": "0x08008000"
+          },
+          {
+            "bytes": 175080,
+            "lma": "0x080081B0",
+            "name": ".text",
+            "vma": "0x080081B0"
+          },
+          {
+            "bytes": 41152,
+            "lma": "0x08032D98",
+            "name": ".rodata",
+            "vma": "0x08032D98"
+          },
+          {
+            "bytes": 0,
+            "lma": "0x0803CE58",
+            "name": ".ARM.extab",
+            "vma": "0x0803CE58"
+          },
+          {
+            "bytes": 8,
+            "lma": "0x0803CE58",
+            "name": ".ARM",
+            "vma": "0x0803CE58"
+          },
+          {
+            "bytes": 0,
+            "lma": "0x0803CE60",
+            "name": ".preinit_array",
+            "vma": "0x0803CE60"
+          },
+          {
+            "bytes": 4,
+            "lma": "0x0803CE60",
+            "name": ".init_array",
+            "vma": "0x0803CE60"
+          },
+          {
+            "bytes": 4,
+            "lma": "0x0803CE64",
+            "name": ".fini_array",
+            "vma": "0x0803CE64"
+          },
+          {
+            "bytes": 5184,
+            "lma": "0x0803CE68",
+            "name": ".data",
+            "vma": "0x20000000"
+          },
+          {
+            "bytes": 0,
+            "lma": "0x10000000",
+            "name": ".ccmram",
+            "vma": "0x10000000"
+          },
+          {
+            "bytes": 21372,
+            "lma": "0x20001440",
+            "name": ".bss",
+            "vma": "0x20001440"
+          },
+          {
+            "bytes": 16388,
+            "lma": "0x200067BC",
+            "name": "._user_heap_stack",
+            "vma": "0x200067BC"
+          },
+          {
+            "bytes": 42,
+            "lma": "0x00000000",
+            "name": ".ARM.attributes",
+            "vma": "0x00000000"
+          },
+          {
+            "bytes": 126,
+            "lma": "0x00000000",
+            "name": ".comment",
+            "vma": "0x00000000"
+          },
+          {
+            "bytes": 8876,
+            "lma": "0x00000000",
+            "name": ".debug_frame",
+            "vma": "0x00000000"
+          }
+        ],
+        "sha256": "d7960ef8e277e254b89c14d3cb066f6fc53dccc2b0c211dd13ceb18560b1c5d1"
+      },
+      "compile": {
+        "exitCode": 0,
+        "log": "build-b/build.txt",
+        "logSha256": "45ed8b115274450df3eacff2f9ef917512a8bac34edf5fffa86a2eaaaeeef1dd"
+      },
+      "configurationSha256": "074cdebd95ae9d572c6f3b55256cb1fdb8c7d57e3e3f137b3f3a3d48fcc4bcb8",
+      "label": "build-b",
+      "profileAfter": {
+        "exitCode": 0,
+        "log": "build-b/profile-after.txt",
+        "logSha256": "e9ddf29509f2c62e4c058a6a42a3f85845bb22a919a0c2b78eeff41db6fc01e0"
+      }
+    }
+  ],
+  "candidateId": "octopus-pro-v1.1-f429-mr1-mr1f-2026-12-10",
+  "commissioningLimitations": [
+    "No controller was connected, flashed, energized or physically tested.",
+    "MR1F reports instantaneous raw PG12-PG15 levels; it does not latch individual drive faults or command an individual-axis stop. PB1 remains the separate aggregate stop path.",
+    "No step calibration, endstop polarity, homing travel, spindle direction or safety chain is physically accepted by this build record.",
+    "Known firmware issues remain described in FIRMWARE-KNOWN-ISSUES.md; no compiler or motion source was changed for this build.",
+    "The servo-axis-lab image was not built or authorized for use; only its alarm module was included in the native variant tests.",
+    "Public linked-binary distribution remains withheld under SOURCE-PROVENANCE.md. Private machine artifacts retain the corresponding source and component notices."
+  ],
+  "createdAt": "2026-12-10T07:31:50.046480+00:00",
+  "distributionScope": "private engineering machine build; public binary distribution withheld",
+  "environment": "btt_octopus_pro_f429_mr1",
+  "historicalDifferenceInvestigation": {
+    "conclusion": "CRLF normalization and absolute checkout-path relocation did not cause the eight-byte difference. The unavailable original ELF and original complete package inventory prevent a conclusive attribution of its executable-layout difference. This current-source candidate has its own repeated-build identity and is not the old image.",
+    "controlledExperiment": {
+      "absoluteProjectPathChanged": true,
+      "rawImageIdenticalToIndependentLinuxRebuild": true,
+      "sameToolchain": true,
+      "textFilesConvertedToCrlf": 670
+    },
+    "differenceFromHistoricalRecord": {
+      "imageBytes": 8,
+      "reportedFlashBytes": 8,
+      "reportedRamBytes": 0,
+      "resetHandlerAddressBytes": 8
+    },
+    "embeddedFilePath": "grbl/settings.c is a relative assertion path; no absolute project path occurs in the raw image.",
+    "historicalSourceCommit": "c790a2cb0120bd3d822906181b728e2c443d626e",
+    "independentLinuxRebuild": {
+      "bytes": 221312,
+      "initialStackPointer": "0x20030000",
+      "reportedFlashBytes": 220864,
+      "reportedRamBytes": 26532,
+      "resetVector": "0x08032BA5",
+      "sha256": "050372355fd036f99d8ca5c3c0e5baed2c1b4401b51d53b521f6d5d8c30a3693"
+    }
+  },
+  "historicalReference": {
+    "bytes": 221304,
+    "sha256": "f4ab32bd2cb7d0985a07915cf1c4349a3a7fd8546c765265b23eb98b904e5e9d",
+    "status": "historical-reference-only; original image unavailable"
+  },
+  "host": {
+    "machine": "x86_64",
+    "pythonVersion": "3.12.16",
+    "system": "Linux"
+  },
+  "manifestPurpose": "Build provenance for a distinct private engineering candidate. This file does not grant application or physical acceptance.",
+  "repeatability": {
+    "cleanBuilds": 2,
+    "elfDifferenceReview": {
+      "changedBytes": 2,
+      "explanation": "Absolute paths to crti.o and crtn.o contain build-a versus build-b. All other ELF section content and section headers are identical. The raw loadable images are byte-identical.",
+      "onlyChangedSection": ".strtab",
+      "sectionAllocated": false
+    },
+    "elfFilesIdentical": false,
+    "hermeticBuildClaimed": false,
+    "independentHostValidated": false,
+    "rawImagesIdentical": true,
+    "separateSourcesAndPackages": true
+  },
+  "schemaVersion": 1,
+  "source": {
+    "commit": "00aea34a6f3d7d7b71682702b777179a72a37f4a",
+    "fileManifestArtifactSha256": "d311d21326bcedab1fb3dc69d9594f535fc62c1970b784ff3409d1ae844faf66",
+    "fileManifestCanonicalEncoding": "SHA-256 of sorted file records serialized as JSON with sorted keys, compact separators, ensure_ascii=true, and no trailing newline",
+    "fileManifestPath": "2026-12-10-mr1f-source-inputs.json",
+    "fileManifestSha256": "c3dc5d0929ae20dd7fee21a4bd96e7c4548bd592d00c51a049bf19273ef2ae19",
+    "files": 764,
+    "firmwareTree": "9d32890565332993004eb613c63d45c6008e54cf",
+    "originalUpstreamDependencies": [
+      {
+        "directory": "grbl",
+        "repository": "https://github.com/grblHAL/core",
+        "revision": "779d41b8d86e3042f13df326d92dd34ae1825e24"
+      },
+      {
+        "directory": "spindle",
+        "repository": "https://github.com/grblHAL/Plugins_spindle",
+        "revision": "c9c8e6db16ef2955b00f2fd523d1f823e88c7392"
+      },
+      {
+        "directory": "eeprom",
+        "repository": "https://github.com/grblHAL/Plugin_EEPROM",
+        "revision": "17f2a977087cd52afd9f7f416b53940fb32de65c"
+      }
+    ],
+    "snapshotSha256": "28678c64160b4f5ff95e49e2afcf7492bbc817b4c1790ba8fafcf0a896a905f0"
+  },
+  "status": "uncommissioned-candidate",
+  "toolchain": {
+    "compilerVersion": "arm-none-eabi-gcc (GNU Tools for Arm Embedded Processors 7-2017-q4-major) 7.2.1 20170904 (release) [ARM/embedded-7-branch revision 255204]",
+    "packages": [
+      {
+        "bytes": 16381597,
+        "id": 8020,
+        "kind": "platform",
+        "name": "ststm32",
+        "sha256": "58f7990dd2a96c0f32ba20cea09356161c69818c811be7f836d32cd0916cfad3",
+        "version": "20.1.0"
+      },
+      {
+        "bytes": 113824363,
+        "id": 8207,
+        "kind": "tool",
+        "name": "toolchain-gccarmnoneeabi",
+        "sha256": "26977183521a65bc2be43a81a6dabda0337430e104841078b20efba3fd0fddef",
+        "version": "1.70201.0"
+      },
+      {
+        "bytes": 12597057,
+        "id": 11500,
+        "kind": "tool",
+        "name": "framework-stm32cubef4",
+        "sha256": "2ac42c2d9b6c76d507dee0aa976f69da977f5f68a6d8c8e916cbe8d288b25fb9",
+        "version": "1.26.2"
+      },
+      {
+        "bytes": 148246,
+        "id": 8167,
+        "kind": "tool",
+        "name": "tool-ldscripts-ststm32",
+        "sha256": "db8b044a8bcbdd9c5d4fdc4983bfe0f6dd4cb17a1079aa4241bfe08edc6dd2e0",
+        "version": "0.3.0"
+      },
+      {
+        "bytes": 483365,
+        "id": 8192,
+        "kind": "tool",
+        "name": "tool-scons",
+        "sha256": "289b1abf389b730ab5a1018ed9fc84e22d301e0d16c64548eb9db5bf8ba59d06",
+        "version": "4.40801.0"
+      }
+    ],
+    "platformioCore": "6.1.19"
+  },
+  "validation": [
+    {
+      "exitCode": 0,
+      "log": "source-export.txt",
+      "logSha256": "c9f337eb611d6f928c7eec71b895aa673205388e7e7e5195c212bdd8988f1e4d",
+      "name": "source-export"
+    },
+    {
+      "exitCode": 0,
+      "log": "profile-before.txt",
+      "logSha256": "3fdd517b5129d0bca44ba2be2b457e286c45b91dd00418e2142c3f2b2493e871",
+      "name": "profile-before"
+    },
+    {
+      "exitCode": 0,
+      "log": "macros.txt",
+      "logSha256": "de8ec943c97ca397c74c1c98ec1752c88b647fefb71fb16e1ecb89a33c04e79d",
+      "name": "macros"
+    },
+    {
+      "exitCode": 0,
+      "log": "workflows.txt",
+      "logSha256": "dcd2147edfda2291b456dfb6d9f3021f0fed07760d5a1c8869fc5446f30e28fe",
+      "name": "workflows"
+    },
+    {
+      "exitCode": 0,
+      "log": "alarm-native.txt",
+      "logSha256": "0bd77d3a421927e9cb66b28a51345c5ad098e6905dea4b9275a058245c761bc6",
+      "name": "alarm-native"
+    },
+    {
+      "exitCode": 0,
+      "log": "builder-tests.txt",
+      "logSha256": "d26765b14513aa017d7225eec227ccf9bf6a0901bafd2867e932d6b9a055315d",
+      "name": "release-builder-negative-paths",
+      "testsPassed": 12
+    }
+  ],
+  "validationSummary": {
+    "binaryVectorsAndElfRoundtripCheckedInBothBuilds": true,
+    "callbackChainingChecked": true,
+    "compilerWarnings": 0,
+    "knownBuildNotice": "PlatformIO ignores the existing broken FatFs library manifest. FatFs is not part of the seven-library production dependency graph.",
+    "macroPolicyTestsPassed": 6,
+    "nativeAlarmVariants": [
+      "production",
+      "servo-axis-lab",
+      "disabled"
+    ],
+    "phaseZeroMacrosAudited": 3,
+    "rawAlarmMasksPerEnabledVariant": 16,
+    "sourceExportFilesVerified": 763,
+    "startupSettingsCrossChecked": 66,
+    "uniqueGpioAssignments": 31
+  }
+}

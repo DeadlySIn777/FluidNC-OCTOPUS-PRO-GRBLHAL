@@ -99,6 +99,9 @@ export function buildFirstRunGuide(snapshot = null) {
   } else if (!connected) {
     nextAction = action('connect', 'Connect the controller',
       'Select the installed Octopus COM port in Machine Control. Connection reads identity and settings; it does not start motion.', 'native');
+  } else if (state.calibration?.recovery?.required) {
+    nextAction = action('restore-scale', 'Restore the interrupted scale change',
+      state.calibration.recovery.error ?? 'Keep the same machine stopped and disarmed. Use the saved scale restoration control in Setup, then re-home and remeasure.', 'calibration');
   } else if (state.fault) {
     nextAction = action('resolve-fault', 'Review the controller fault', String(state.fault), 'native');
   } else if (!preflightPassed) {
@@ -111,6 +114,9 @@ export function buildFirstRunGuide(snapshot = null) {
   } else if (state.busy || ['running', 'paused', 'draining'].includes(state.job?.state)) {
     nextAction = action('monitor-operation', 'Review the active operation',
       'Use Machine Control to monitor, hold or stop the current operation before starting another setup step.', 'native');
+  } else if (state.calibration?.bindingRequired) {
+    nextAction = action('bind-scale', 'Confirm the calibrated machine',
+      'Review the saved machine identity in Setup and confirm this physical connection before using its scale profile.', 'calibration');
   } else if (session) {
     const current = stage(activeStage);
     nextAction = action('continue-stage', `Continue ${current?.title ?? activeStage}`,

@@ -74,6 +74,67 @@ async function syntheticQualification(controller) {
   return JSON.stringify(await createCommissioningBundle(record, context));
 }
 
+function allowSyntheticScaleWrites(port) {
+  const original = port.write.bind(port);
+  port.write = (data, callback) => {
+    const command = typeof data === 'string' ? data.trim() : '';
+    const setting = command.match(/^\$(100|101|102)=([0-9.]+)$/);
+    if (setting) port.settingOverrides = { ...port.settingOverrides, [setting[1]]: Number(setting[2]) };
+    return original(data, callback);
+  };
+  port.homed = false;
+}
+
+test('HTTP calibration requires a reviewed proposal and persists a machine-bound verified overlay', async t => {
+  const { request, claim, port, service } = await setup(t);
+  allowSyntheticScaleWrites(port);
+  const measurement = { machineId:'MR1-12345678-1234-4123-8123-123456789ABC', axis:'x', commandedDistance:10,
+    measuredDistance:9.9, operator:'SYNTHETIC TEST', instrument:'SYNTHETIC indicator', confirmedMachine:true };
+  assert.equal((await request('/api/calibration/prepare', measurement)).status, 400);
+  assert.deepEqual(port.writes, []);
+  await claim();
+  assert.equal((await request('/api/connect', { port:'COM7' })).status, 200);
+  const reviewed = await request('/api/calibration/prepare', measurement);
+  assert.equal(reviewed.status, 200, reviewed.body.error);
+  assert.equal(reviewed.body.to, 323.23232);
+  assert.equal(port.writes.some(line => typeof line === 'string' && /^\$10[012]=/.test(line)), false);
+  assert.equal((await request('/api/calibration/apply', { proposalId:reviewed.body.proposalId, confirmed:false })).status, 400);
+  const applied = await request('/api/calibration/apply', { proposalId:reviewed.body.proposalId, confirmed:true });
+  assert.equal(applied.status, 200, applied.body.error);
+  assert.equal(applied.body.applied, true);
+  assert.equal(service.controller.motionQualified, false);
+  assert.equal(service.controller.profile.settings.find(setting => setting.id === 100).expected, 323.23232);
+  assert.deepEqual(port.writes.filter(line => typeof line === 'string' && /^\$10[012]=/.test(line)), ['$100=323.23232']);
+  await request('/api/disconnect', {});
+  assert.equal((await request('/api/connect', { port:'COM7' })).status, 200);
+  assert.equal((await request('/api/state')).body.calibration.bindingRequired, true);
+  assert.equal((await request('/api/command', { action:'arm', confirmed:true })).status, 400);
+  assert.equal((await request('/api/calibration/bind', { machineId:measurement.machineId, confirmed:true })).status, 200);
+  assert.equal((await request('/api/state')).body.calibration.bindingRequired, false);
+  assert.equal((await request('/api/command', { action:'arm', confirmed:true })).status, 400, 'Calibration confirmation never grants commissioning authority.');
+});
+
+test('STOP cancels calibration during durable backup and leaves explicit recovery without a late settings write', async t => {
+  const gate = delayedJournal('native.calibration.pending');
+  const { request, claim, port } = await setup(t, { journal:gate.journal, motionQualified:false });
+  allowSyntheticScaleWrites(port);
+  await claim(); await request('/api/connect', { port:'COM7' });
+  const reviewed = await request('/api/calibration/prepare', { machineId:'MR1-12345678-1234-4123-8123-123456789ABC',
+    axis:'x', commandedDistance:10, measuredDistance:9.9, operator:'SYNTHETIC TEST', instrument:'SYNTHETIC indicator', confirmedMachine:true });
+  assert.equal(reviewed.status, 200, reviewed.body.error);
+  gate.block();
+  const pending = request('/api/calibration/apply', { proposalId:reviewed.body.proposalId, confirmed:true });
+  await gate.started;
+  assert.equal((await request('/api/command', { action:'stop' })).status, 200);
+  gate.release();
+  assert.equal((await pending).status, 400);
+  const state = (await request('/api/state')).body;
+  assert.equal(state.calibration.recovery.required, true);
+  assert.equal(state.armed, false);
+  assert.equal(port.writes.some(line => typeof line === 'string' && /^\$10[012]=/.test(line)), false);
+  assert.ok(port.writes.some(line => Array.isArray(line) && line[0] === REALTIME.reset));
+});
+
 test('native HTTP service is offline and read-only at startup', async t => {
   const { request, port } = await setup(t);
   const state = (await request('/api/state')).body;

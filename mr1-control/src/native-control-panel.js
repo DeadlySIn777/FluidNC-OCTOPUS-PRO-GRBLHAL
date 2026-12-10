@@ -237,6 +237,12 @@ export function mountNativeControlPanel({ loadPreview, connectTelemetry, onState
     panel,
     selectStage: id => commissioningControls.selectStage(id),
     loadEvidence: bundle => act(() => request('/api/commissioning/evidence', { bundle }), { propagate: true }),
+    async calibration(action, input) {
+      if (!['prepare', 'apply', 'bind', 'restore', 'cancel'].includes(action)) throw new Error('Unknown calibration action.');
+      let result;
+      await act(async () => { result = await request(`/api/calibration/${action}`, input); }, { propagate: true });
+      return result;
+    },
     showView(view) {
       if (!container || !['wire', 'setup', 'cut'].includes(view)) return;
       for (const region of panel.querySelectorAll('[data-native-region]')) region.hidden = !region.dataset.nativeRegion.split(' ').includes(view);

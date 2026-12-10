@@ -8,11 +8,12 @@
       "sourcePaths": [
         "public/firmware/octopus-pro-v1.1-f429-mr1/firmware.bin",
         "dist/firmware/octopus-pro-v1.1-f429-mr1/firmware.bin",
-        ".pio/build/btt_octopus_pro_f429_mr1/firmware.bin"
+        ".pio/build/btt_octopus_pro_f429_mr1/firmware.bin",
+        "firmware.bin"
       ],
-      "bytes": 221304,
-      "sha256": "f4ab32bd2cb7d0985a07915cf1c4349a3a7fd8546c765265b23eb98b904e5e9d",
-      "reason": "Native startup requires this exact candidate; linked middleware redistribution terms remain unresolved."
+      "bytes": 221864,
+      "sha256": "d7960ef8e277e254b89c14d3cb066f6fc53dccc2b0c211dd13ceb18560b1c5d1",
+      "reason": "Distinct private uncommissioned MR1F candidate, reproduced in two clean builds. Exact bytes are required for native startup; this does not verify on-device flash or physical commissioning."
     },
     {
       "id": "mr1-model",

@@ -5596,9 +5596,9 @@ The externally maintained libraries used by Node.js are:
 
 ## Bundled firmware notices — unresolved distribution review
 
-The package includes dist/firmware/octopus-pro-v1.1-f429-mr1/firmware.bin, SHA-256 F4AB32BD2CB7D0985A07915CF1C4349A3A7FD8546C765265B23EB98B904E5E9D. grblHAL driver/core identify GPL-3.0-or-later. Their source notices and identified vendor terms follow, but this file does not supply corresponding source or resolve conflicting vendor terms. The USB middleware license contains SLA0044 Rev5 restrictions; do not relabel it as MIT/BSD/GPL. The app firmware manifest contains no complete corresponding-source distribution.
+The private machine package includes dist/firmware/octopus-pro-v1.1-f429-mr1/firmware.bin, SHA-256 D7960EF8E277E254B89C14D3CB066F6FC53DCCC2B0C211DD13CEB18560B1C5D1, candidate octopus-pro-v1.1-f429-mr1-mr1f-2026-12-10. grblHAL driver/core identify GPL-3.0-or-later. Their source notices and identified vendor terms follow. The private portable package includes the exact source snapshot and build provenance in firmware-source.zip; the current firmware manifest binds those records by hash. Public linked-binary distribution remains withheld. The USB middleware license contains SLA0044 Rev5 restrictions; do not relabel it as MIT/BSD/GPL. Including source and notices does not resolve conflicting vendor terms or establish physical machine qualification.
 
-Upstream projects: https://github.com/grblHAL/STM32F4xx and https://github.com/grblHAL/core . The inspected local driver HEAD is fbd4eb786eabfbe3d5fe87fc84ceb2bc59a47d64; core HEAD is 779d41b8d86e3042f13df326d92dd34ae1825e24. These identify inspected source, not a proved exact binary/source release archive.
+Upstream projects: https://github.com/grblHAL/STM32F4xx and https://github.com/grblHAL/core . The current candidate was built from repository commit 00aea34a6f3d7d7b71682702b777179a72a37f4a, firmware tree 9d32890565332993004eb613c63d45c6008e54cf; core revision is 779d41b8d86e3042f13df326d92dd34ae1825e24. Exact source hashes and original upstream/local provenance remain in grblHAL-STM32F4/mr1/releases/2026-12-10-mr1f-candidate.json and SOURCE-PROVENANCE.md. The historical August image and its hash remain identified separately.
 
 ### Firmware source notice: COPYING
 

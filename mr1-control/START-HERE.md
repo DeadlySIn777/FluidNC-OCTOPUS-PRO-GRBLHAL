@@ -8,7 +8,11 @@ This is the simple starting screen for the existing Langmuir MR-1 retrofit: Octo
 - Extracted native package: run `START-MR1-NATIVE.cmd`.
 - Local address: http://127.0.0.1:5174/start.html?native=1.
 
-The launcher starts the local controller service in the background and opens the screen. Choose the controller port explicitly; it does not connect or move on startup. To stop the service, disconnect the controller, then use Close local service under Commissioning & recovery. Closing the browser page does not shut down the background service.
+Extract the whole portable ZIP to a folder on the Windows machine PC, then double-click `START-MR1-NATIVE.cmd`. The portable package includes its own Windows Node runtime and serial driver binding; a separate Node/npm installation is unnecessary. Keep the folder together rather than running the launcher from inside the ZIP.
+
+The launcher checks the installation, starts the local controller service in the background and opens the screen. Choose the controller port explicitly; it does not connect or move on startup. To stop the service, disconnect the controller, then use Close local service under Commissioning & recovery. Closing the browser page does not shut down the background service.
+
+The December 10 candidate was built twice from the same firmware source with identical raw images. It is a private, uncommissioned machine build. The Windows runtime and serial binding were checked as real x64 Windows binaries. Actual Windows startup and physical board operation still need verification on the machine PC; a software test result is not physical commissioning.
 
 For a fresh source checkout, use Node.js 24 and install/build from `mr1-control`:
 
@@ -17,7 +21,7 @@ npm ci
 npm run build
 ```
 
-The native service also needs the exact pinned firmware file. The public source checkout does not include that binary. Follow [local assets](https://github.com/DeadlySIn777/FluidNC-OCTOPUS-PRO-GRBLHAL/blob/main/docs/LOCAL-ASSETS.md) to import an already obtained matching image, then rebuild. The service verifies the bundled file; that check does not verify what is flashed on the physical board.
+The native service also needs the exact pinned firmware file. It is included in the private portable package; the public source checkout excludes the binary. For rebuilding from source, the repository's `tools/build-mr1-release.py` records the pinned build packages, corresponding source and repeat-build verification. Follow `docs/LOCAL-ASSETS.md` to import a matching image, then rebuild the UI. The service verifies the bundled file; that check does not verify what is flashed on the physical board.
 
 To inspect the screen without a controller or firmware image, use `npm run dev` and open `http://127.0.0.1:5173/start.html`. This is an offline preview.
 
@@ -27,7 +31,18 @@ Use the Wire tab and its existing wire-by-wire guide. The map comes from the can
 
 The unfinished home switches are the next practical item. A verified bare NC contact can use signal and controller ground; the current plan also supports conditioned stock signals. Identify the installed circuit before connecting it. The original shared Y2/Z circuit must become independent Z and Y-right inputs. A logical Y indicator alone does not prove the two Y switches are independent.
 
+| Switch | Signal header | MCU pin | Return |
+| --- | --- | --- | --- |
+| X | STOP0 SIG | PG6 | Controller GND |
+| Y-left | STOP1 SIG | PG9 | Controller GND |
+| Z | STOP2 SIG | PG10 | Controller GND |
+| Y-right | STOP3 SIG | PG11 | Controller GND |
+
+For a verified bare NC switch, leave the header's 5 V cavity unused and retain the specified input protection. If the existing switch is part of a powered stock circuit, follow the isolated input instructions instead of applying its powered output to a raw Octopus input.
+
 Follow the existing guide for the power domains, driver interface and physical stop. The screen shows unknown states until the controller actually reports them.
+
+The Wire tab also provides the exact bundled firmware and its board-only flash instructions. The file is in `dist/firmware/octopus-pro-v1.1-f429-mr1/firmware.bin`. Disconnect the machine power and external loads as described in that README before preparing a board-only flash. The current candidate remains physically unverified until its installed firmware and readback are checked on this board.
 
 ## 2. Set up and measure
 
@@ -47,13 +62,21 @@ Use the existing reviewed stages for uncoupled motor checks, coupled homing, mea
 
 ### Travel correction
 
-Enter the current controller scale, commanded travel and independently measured travel. The calculator uses:
+The page reads the current scale from the controller. Enter commanded travel and independently measured travel. The calculator uses:
 
 `candidate steps/mm = current steps/mm × commanded travel ÷ measured travel`
 
-Both distances must use the same units and positive magnitudes. Check direction separately. For example, 320 steps/mm with 100 mm commanded and 99.5 mm measured gives a candidate of approximately 321.608 steps/mm.
+Both distances must use the same units and positive magnitudes. Check direction separately. For example, 320 steps/mm with 10 mm commanded and 9.95 mm measured gives a candidate of approximately 321.608 steps/mm. Use the bounded jog and cumulative distance permitted by the current test stage.
 
-The calculator does not write settings. Review any correction, update the authoritative profile through the existing configuration process, then read back and remeasure. A changed configuration can invalidate previous evidence and the exact-profile check.
+Calculate candidate writes nothing. If a correction is needed:
+
+1. End the measurement stage and restore any temporary homing profile. Click Disarm, disconnect and reconnect. Applying a scale requires full unhomed status so an old coordinate reference cannot survive the scale change.
+2. Open Apply a measured correction, enter the operator and instrument, and confirm the physical machine identity.
+3. Click Read settings and review correction. The service reads the full profile, holds an exact proposal for five minutes, and shows the old/new setting.
+4. Confirm that exact proposal, then click Apply and verify scale. Only the selected `$100`, `$101` or `$102` scale is writable through this control. Corrections are limited to 5% of both the current and original scale.
+5. The service saves a durable original-settings backup before writing, checks every setting afterward, and stores the accepted scale in the machine's local profile. Re-home, remeasure and renew configuration-bound checks before qualification.
+
+An interrupted write blocks operation until Restore and verify original scale succeeds. This restoration is explicit; starting the application never writes to the controller. On later connections a board without a verified unique unit ID requires confirmation that it is the same physical machine. Its COM-port number alone is not an identity.
 
 ## 3. Review the first cut
 
@@ -63,6 +86,6 @@ The simple toolpath view is an XY projection. Inspect Z moves and the full progr
 
 ## Optional local AI
 
-Ask local AI can use an already installed local Ollama model. Model downloads and paid cloud providers are not part of this screen. The helper provides explanations; it cannot send machine commands, change settings or accept commissioning evidence. The controller works without it.
+Ask local AI can use an already installed local Ollama model on this PC. It runs only for an explicit question while disarmed. Model downloads and paid cloud providers are not part of this screen. The helper provides explanations; it cannot send machine commands, change settings or accept commissioning evidence. The controller works without it, and machine operation consumes no AI credits.
 
 The Advanced workspace link retains access to the existing detailed controls and records.
