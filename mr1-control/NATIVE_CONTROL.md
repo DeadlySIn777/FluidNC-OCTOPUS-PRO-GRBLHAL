@@ -7,7 +7,7 @@ grblHAL. The older simulator and read-only telemetry service are separate tools.
 ## Run
 
 Use `START-MR1-NATIVE.cmd` in the portable package. It starts a local service and
-opens `http://127.0.0.1:5174/?native=1`. No serial port opens automatically.
+opens `http://127.0.0.1:5174/start.html?native=1`. No serial port opens automatically.
 From source, install locked dependencies, run `npm run build`, then
 `npm run controller` and open the same URL.
 
@@ -16,10 +16,21 @@ metadata against the pinned candidate. Qualification checks the files again.
 The state response labels this `bundled-file-only`; it does not establish what
 is flashed on a controller or grant physical motion permission.
 
-The native page shows unknown machine coordinates and inputs until live reports
-arrive. The bundled 3D demonstration is explicitly a program preview. The status
+The default page is the compact Wire → Setup / tune → Cut flow; see
+[START-HERE.md](START-HERE.md). It shows unknown work coordinates and inputs until
+fresh, verified live reports arrive. The advanced workspace remains at
+`/index.html?native=1`; its bundled 3D demonstration is a program preview. The status
 link connects only to this native service; it cannot pick up the simulator on
 port 8787.
+
+## Optional local AI
+
+The simple page asks an installed Ollama model only after an explicit question.
+The service uses the fixed `127.0.0.1:11434` endpoint, accepts installed local
+GGUF models, and rejects cloud model metadata. It does not download models or
+use API keys. Only a bounded status summary is sent; stale readings are unknown.
+It cannot send controller commands, change settings or qualify commissioning.
+Normal operation needs no AI model or credits.
 
 ## Implemented native command path
 

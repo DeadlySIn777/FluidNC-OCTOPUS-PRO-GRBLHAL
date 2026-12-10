@@ -62,5 +62,8 @@ export function mountCommissioningControls({ root, request, act, getSnapshot }) 
   $('[data-restore]').onclick = () => act(() => request('/api/commissioning/restore', {
     confirmed: $('[data-restore-confirm]').checked, transactionId: getSnapshot()?.commissioning?.recovery.transactionId,
   }));
-  return { render };
+  return { render, selectStage(id) {
+    if (!definitions.some(definition => definition.id === id)) return false;
+    $('[data-stage]').value = id; render(getSnapshot()); return true;
+  } };
 }

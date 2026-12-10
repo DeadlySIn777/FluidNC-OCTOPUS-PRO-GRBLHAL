@@ -13,18 +13,7 @@ if errorlevel 1 (
   pause
   exit /b 1
 )
-if not exist "node_modules\serialport\package.json" (
-  echo Run npm ci from this folder before launching.
-  pause
-  exit /b 1
-)
-if not exist "dist\index.html" (
-  echo Run npm run build from this folder before launching.
-  pause
-  exit /b 1
-)
-echo Native console: http://127.0.0.1:5174/?native=1
-echo Keep this window open. No serial connection opens automatically.
-echo Missing or mismatched local firmware blocks startup; see README.md.
-node service\native-server.mjs
-if errorlevel 1 pause
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0portable\START-MR1-NATIVE.ps1" -SourceRoot "%~dp0."
+set "MR1_RESULT=%ERRORLEVEL%"
+if not "%MR1_RESULT%"=="0" pause
+exit /b %MR1_RESULT%

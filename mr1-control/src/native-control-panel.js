@@ -4,34 +4,35 @@ import { mountNativeWorkflowControls } from './native-workflow-panel.js';
 import { mountNativeWiringControls } from './native-wiring-panel.js';
 import { createNativeServiceLink } from './native-service-link.js';
 
-export function mountNativeControlPanel({ loadPreview, connectTelemetry, onState = () => {}, getReviewedSource }) {
-  if (new URLSearchParams(location.search).get('native') !== '1') return;
+export function mountNativeControlPanel({ loadPreview, connectTelemetry, onState = () => {}, onUnavailable = () => {}, getReviewedSource, container = null }) {
+  if (!container && new URLSearchParams(location.search).get('native') !== '1') return;
   let snapshot = null;
   let serviceStopped = false;
   let pendingActions = 0;
   let confirmationConnection = null;
   let confirmationFault = null;
+  let jogSession = null;
   let message = 'Select the Octopus USB port when the board is ready. Nothing connects automatically.';
   const button = document.createElement('button');
   button.id = 'open-native-control'; button.textContent = 'CONTROLLER · OFFLINE';
   button.className = 'native-launch';
-  document.querySelector('.top-status').prepend(button);
+  if (!container) document.querySelector('.top-status')?.prepend(button);
   const panel = document.createElement('section');
-  panel.className = 'native-control'; panel.hidden = false; panel.setAttribute('aria-label', 'MR1 machine controller');
+  panel.className = container ? 'native-control native-embedded' : 'native-control'; panel.hidden = false; panel.setAttribute('aria-label', 'MR1 machine controller');
   panel.innerHTML = `<header><div><small>MR1 / WINDOWS</small><h2>MACHINE CONTROL</h2></div><button data-close aria-label="Close machine control">×</button></header>
-    <div class="native-state" role="status">DISCONNECTED</div>
+    <section class="native-connection" data-native-region="wire setup cut"><div class="native-state" role="status">DISCONNECTED</div>
     <p class="native-note">Your controller, running locally. No machine connection is made until you select a port.</p>
     <label>USB controller<select id="native-port"><option value="">No port selected</option></select></label>
     <div class="native-row"><button data-refresh>Refresh ports</button><button data-connect>Connect read-only</button><button data-disconnect>Disconnect</button></div>
-    <p class="native-preflight"></p>
-    <details data-commissioning><summary>Commissioning & recovery</summary>
+    <p class="native-preflight"></p></section>
+    <details data-commissioning data-native-region="setup"><summary>Commissioning & recovery</summary>
     <label>Import completed commissioning record<input id="native-qualification" type="file" accept=".json"></label>
     <p class="native-qualification">Physical commissioning has not been recorded.</p>
     <label class="native-confirm"><input type="checkbox" id="native-recovery-confirm"> I reviewed the interrupted session and verified the machine is stopped</label>
     <button data-recovery>Record recovery review</button>
     <a href="/journal/export" download>Download controller journal</a>
     <button data-shutdown>Close local service</button></details>
-    <label class="native-confirm"><input type="checkbox" id="native-clear"> E-stop verified and machine envelope clear</label>
+    <section class="native-motion" data-native-region="setup cut"><label class="native-confirm"><input type="checkbox" id="native-clear"> E-stop verified and machine envelope clear</label>
     <label>Homing axes<select id="native-home-axis"><option value="all">XYZ / production sequence</option><option value="x">X only</option><option value="y">Dual Y only</option><option value="z">Z only</option></select></label>
     <div class="native-row"><button data-command="arm">Arm</button><button data-command="home">Home selected axes</button><button data-command="disarm">Disarm</button></div>
     <h3>Move & set work zero</h3>
@@ -43,15 +44,15 @@ export function mountNativeControlPanel({ loadPreview, connectTelemetry, onState
     <div class="native-row"><label>Input<select id="native-probe-input"><option value="0">Touch probe</option><option value="1">Tool setter</option></select></label><label>Axis<select id="native-probe-axis"><option>Z</option><option>X</option><option>Y</option></select></label></div>
     <label>Signed search distance, mm<input id="native-probe-distance" type="number" min="-25" max="25" step="0.1" value="-2"></label>
     <label class="native-confirm"><input id="native-probe-clear" type="checkbox"> Spindle stopped and probe path clear</label>
-    <button data-probe>Measure two contacts</button><p class="native-probe-result">No measurement</p></details>
-    <h3>Program</h3><label class="native-confirm"><input id="native-air-run" type="checkbox"> Spindle-off air-run source (requires an air-run commissioning session)</label><label class="native-file">Load NC file<input id="native-file" type="file" accept=".nc,.ngc,.gcode,.tap,.cnc,.txt"></label>
+    <button data-probe>Measure two contacts</button><p class="native-probe-result">No measurement</p></details></section>
+    <section class="native-program-controls" data-native-region="cut"><h3>Program</h3><label class="native-confirm"><input id="native-air-run" type="checkbox"> Spindle-off air-run source (requires an air-run commissioning session)</label><label class="native-file">Load NC file<input id="native-file" type="file" accept=".nc,.ngc,.gcode,.tap,.cnc,.txt"></label>
     <p class="native-program">No program loaded</p><progress id="native-progress" value="0" max="1"></progress>
     <div class="native-row"><button data-command="run">Run reviewed program</button><button data-command="hold">Hold</button><button data-command="resume">Resume</button></div>
-    <button class="native-stop" data-command="stop">STOP / RESET</button>
-    <h3>Spindle & coolant</h3><div class="native-row"><label>RPM<input id="native-rpm" type="number" value="3000" min="1000" max="8000"></label><label>Coolant<select id="native-coolant"><option value="off">Off</option><option value="flood">Flood</option><option value="mist">Mist / air</option></select></label></div>
-    <div class="native-row"><button data-outputs="cw">Apply outputs</button><button data-outputs="off">Outputs off</button></div>
+    </section><div class="native-safety"><button class="native-stop" data-command="stop">STOP / RESET</button></div>
+    <section class="native-outputs" data-native-region="setup cut"><h3>Spindle & coolant</h3><div class="native-row"><label>RPM<input id="native-rpm" type="number" value="3000" min="1000" max="8000"></label><label>Coolant<select id="native-coolant"><option value="off">Off</option><option value="flood">Flood</option><option value="mist">Mist / air</option></select></label></div>
+    <div class="native-row"><button data-outputs="cw">Apply outputs</button><button data-outputs="off">Outputs off</button></div></section>
     <p class="native-message" role="status"></p><p class="native-footnote">Hardware commissioning is pending. The physical E-stop remains independent of this screen.</p>`;
-  document.body.append(panel);
+  (container ?? document.body).append(panel);
   const $ = selector => panel.querySelector(selector);
   // Energy-removing commands need no browser lease and no fresh session claim.
   const energyRemoving = ['hold', 'stop', 'disarm'];
@@ -69,6 +70,7 @@ export function mountNativeControlPanel({ loadPreview, connectTelemetry, onState
     onState: state => { snapshot = state; render(); },
     onFailure: error => {
       message = error.message;
+      onUnavailable(error);
       // Unknown is not disconnected: the service may still hold an armed controller.
       if (snapshot) snapshot = { ...snapshot, connected: false, armed: false, status: null,
         preflight: null, motionQualified: false, fault: message, linkLost: true,
@@ -85,6 +87,18 @@ export function mountNativeControlPanel({ loadPreview, connectTelemetry, onState
   const commissioningControls = mountCommissioningControls({ root: $('[data-commissioning]'), request, act, getSnapshot: () => snapshot });
   const workflowControls = mountNativeWorkflowControls({ root: panel, request, act, getSnapshot: () => snapshot });
   const wiringControls = mountNativeWiringControls({ root: panel, getSnapshot: () => snapshot });
+  $('[data-native-wiring]').dataset.nativeRegion = 'wire';
+  $('[data-native-workflows]').dataset.nativeRegion = 'cut';
+  if (container) {
+    $('header').hidden = true;
+    $('[data-commissioning]').open = true;
+    $('[data-native-wiring]').open = true;
+    const safety = $('.native-safety');
+    safety.prepend($('[data-command="hold"]'), $('[data-command="disarm"]'));
+    const note = document.createElement('span');
+    note.textContent = 'Software stop · use the physical E-stop for an emergency';
+    safety.append(note);
+  }
   for (const control of panel.querySelectorAll('[data-connect], [data-disconnect], [data-recovery], [data-shutdown], [data-command], [data-jog], [data-zero], [data-outputs], [data-probe]')) control.disabled = true;
   const render = () => {
     if (!snapshot) return;
@@ -98,6 +112,15 @@ export function mountNativeControlPanel({ loadPreview, connectTelemetry, onState
     }
     confirmationFault = snapshot.fault;
     const session = snapshot.commissioning?.session;
+    const nextJogSession = session?.active ? `${session.stage}:${session.issuedAt}` : null;
+    if (nextJogSession !== jogSession) {
+      jogSession = nextJogSession;
+      const maxStep = session?.active ? Math.min(10, session.limits.jogDistanceMm) : 10;
+      const maxFeed = session?.active ? Math.min(1016, session.limits.jogFeedMmPerMinute) : 1016;
+      $('#native-step').max = String(maxStep); $('#native-feed').max = String(maxFeed);
+      if (Number($('#native-step').value) > maxStep) $('#native-step').value = String(maxStep);
+      if (Number($('#native-feed').value) > maxFeed) $('#native-feed').value = String(maxFeed);
+    }
     const permits = new Set(snapshot.motionQualified ? ['arm','home','jog','zero','outputs','probe','run','resume','workflow'] : session?.active ? session.capabilities : []);
     const connectionState = snapshot.disconnecting ? 'DISCONNECTING' : snapshot.connecting ? 'CONNECTING' : snapshot.connected ? state.toUpperCase() : 'DISCONNECTED';
     button.textContent = `CONTROLLER · ${connectionState === 'DISCONNECTED' ? 'OFFLINE' : connectionState}`;
@@ -115,6 +138,19 @@ export function mountNativeControlPanel({ loadPreview, connectTelemetry, onState
     for (const [selector, action] of [['[data-jog]','jog'],['[data-zero]','zero'],['[data-outputs]','outputs'],['[data-probe]','probe'],['[data-command="home"]','home'],['[data-command="run"]','run']]) {
       for (const control of panel.querySelectorAll(selector)) control.disabled ||= !permits.has(action);
     }
+    const allowedAxes = new Set(snapshot.motionQualified ? ['x','y','z'] : session?.active ? session.axes : []);
+    for (const control of panel.querySelectorAll('[data-jog], [data-zero]')) control.disabled ||= !allowedAxes.has(control.dataset.jog ?? control.dataset.zero);
+    for (const option of $('#native-home-axis').options) option.disabled = option.value === 'all'
+      ? !['x','y','z'].every(axis => allowedAxes.has(axis)) : !allowedAxes.has(option.value);
+    if ($('#native-home-axis').selectedOptions[0]?.disabled) {
+      const first = [...$('#native-home-axis').options].find(option => !option.disabled);
+      if (first) $('#native-home-axis').value = first.value;
+    }
+    for (const option of $('#native-probe-axis').options) option.disabled = !allowedAxes.has(option.value.toLowerCase());
+    if ($('#native-probe-axis').selectedOptions[0]?.disabled) {
+      const first = [...$('#native-probe-axis').options].find(option => !option.disabled);
+      if (first) $('#native-probe-axis').value = first.value;
+    }
     $('[data-command="arm"]').disabled = !snapshot.connected || !permits.has('arm') || snapshot.busy;
     $('[data-command="run"]').disabled ||= snapshot.job.state !== 'loaded';
     $('[data-command="resume"]').disabled = !snapshot.armed || !permits.has('resume') || snapshot.status?.state?.name !== 'Hold' || snapshot.status?.state?.substate !== 0;
@@ -128,14 +164,16 @@ export function mountNativeControlPanel({ loadPreview, connectTelemetry, onState
     wiringControls.render(snapshot);
     onState(snapshot);
   };
-  async function act(action, { interrupt = false, claim = true } = {}) {
-    if (pendingActions && !interrupt) { message = 'A controller request is still pending. Stop and disconnect remain available.'; render(); return; }
+  async function act(action, { interrupt = false, claim = true, propagate = false } = {}) {
+    let failure = null;
+    if (pendingActions && !interrupt) { message = 'A controller request is still pending. Stop and disconnect remain available.'; render(); if (propagate) throw new Error(message); return; }
     pendingActions++;
     try { if (claim) await link.session(); await action(); message = serviceStopped ? 'Local service closed. Use the Windows launcher to reopen MR1.' : 'Request accepted. Check the displayed operation state.'; }
-    catch (error) { message = error.message; }
+    catch (error) { message = error.message; failure = error; }
     finally { pendingActions--; }
-    if (!serviceStopped) try { await link.refresh(); } catch (error) { message = error.message; }
+    if (!serviceStopped) try { await link.refresh(); } catch (error) { message = error.message; failure ??= error; }
     render();
+    if (propagate && failure) throw failure;
   }
   async function refreshPorts() {
     const ports = await request('/api/ports');
@@ -147,7 +185,7 @@ export function mountNativeControlPanel({ loadPreview, connectTelemetry, onState
   }
   button.addEventListener('click', () => { panel.hidden = !panel.hidden; if (!panel.hidden) void refreshPorts().catch(error => { message = error.message; render(); }); });
   $('[data-close]').onclick = () => { panel.hidden = true; };
-  $('[data-refresh]').onclick = () => act(refreshPorts);
+  $('[data-refresh]').onclick = () => act(refreshPorts, { claim: false });
   $('[data-connect]').onclick = () => act(async () => { await request('/api/connect', { port: $('#native-port').value }); connectTelemetry(); });
   $('#native-port').onchange = render;
   $('[data-disconnect]').onclick = () => act(() => request('/api/disconnect', {}), { interrupt: true });
@@ -167,6 +205,8 @@ export function mountNativeControlPanel({ loadPreview, connectTelemetry, onState
   $('[data-shutdown]').onclick = () => act(async () => {
     await request('/api/shutdown', {}); serviceStopped = true; link.close();
     clearInterval(timer); heartbeatWorker?.terminate();
+    snapshot = { ...snapshot, serviceStopped: true, connected: false, armed: false, status: null, preflight: null, motionQualified: false };
+    onUnavailable(Object.assign(new Error('Local service closed. Use the Windows launcher to reopen MR1.'), { serviceStopped: true }));
   });
   $('#native-qualification').onchange = () => act(async () => {
     const file = $('#native-qualification').files[0]; if (!file) return;
@@ -191,9 +231,16 @@ export function mountNativeControlPanel({ loadPreview, connectTelemetry, onState
   const timer = setInterval(() => { reportPage(); void link.poll(); }, 1000);
   window.addEventListener('beforeunload', () => { clearInterval(timer); link.close(); heartbeatWorker?.terminate(); });
   void link.refresh().catch(() => {});
-  void refreshPorts().catch(error => { message = error.message; render(); });
+  // Port discovery stays explicit. Opening either page sends no serial traffic.
   connectTelemetry();
   return {
+    panel,
+    selectStage: id => commissioningControls.selectStage(id),
+    loadEvidence: bundle => act(() => request('/api/commissioning/evidence', { bundle }), { propagate: true }),
+    showView(view) {
+      if (!container || !['wire', 'setup', 'cut'].includes(view)) return;
+      for (const region of panel.querySelectorAll('[data-native-region]')) region.hidden = !region.dataset.nativeRegion.split(' ').includes(view);
+    },
     reviewWorkflow: intent => { panel.hidden = false; workflowControls.review(intent); },
     command,
     runOrResume: () => command(snapshot?.status?.state?.name === 'Hold' ? 'resume' : 'run'),

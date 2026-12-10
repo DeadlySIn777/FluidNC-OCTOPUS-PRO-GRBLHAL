@@ -150,16 +150,16 @@ npm test
 **Look around without hardware.** Start the development preview. It needs no firmware or controller.
 
 ```powershell
-npm run dev          # then open http://127.0.0.1:5173/
+npm run dev          # then open http://127.0.0.1:5173/start.html?native=1
 ```
 
 **Run the native controller.** The service needs the exact pinned firmware file. The public tree has its hash, manifest and source, but not the binary. Import it by following [local assets](docs/LOCAL-ASSETS.md), rebuild, then:
 
 ```powershell
-npm run controller   # then open http://127.0.0.1:5174/?native=1
+npm run controller   # then open http://127.0.0.1:5174/start.html?native=1
 ```
 
-`START-MR1-SOURCE.cmd` is an equivalent foreground launcher. No COM port opens automatically. Choosing a port and commissioning are always explicit operator steps.
+`START-MR1-SOURCE.cmd` checks the installation, starts the local service in the background and opens the simple Wire → Setup / tune → Cut page. Follow [START-HERE.md](mr1-control/START-HERE.md). No COM port opens automatically. Choosing a port and commissioning are explicit operator steps. The original workspace is available through the Advanced workspace link.
 
 ## Wiring guide
 

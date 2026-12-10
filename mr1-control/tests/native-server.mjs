@@ -524,3 +524,38 @@ test('console close and crashes stop an armed controller before the process exit
     if (trigger !== 'SIGHUP') assert.match(stderr, /synthetic (crash|rejection)/);
   }
 });
+
+
+test('local help is explicit, same-origin and read-only, using server-owned state', async t => {
+  const calls = [];
+  const fetchImpl = async (url, options) => {
+    calls.push({ url, options });
+    if (url.endsWith('/api/tags')) return Response.json({ models:[{ name:'local-test:1b', size:1000, details:{format:'gguf',parameter_size:'1B'} }] });
+    return Response.json({ done:true, message:{ role:'assistant', content:'The controller is disconnected. Check the Wire page.' } });
+  };
+  const { service, request, port, origin } = await setup(t, { machineHelpOptions:{fetchImpl} });
+  await request('/api/state');
+  assert.equal(calls.length, 0, 'opening or polling the app never invokes AI');
+  assert.equal((await request('/api/help/models', undefined, { headers:{ Origin:'https://example.invalid' } })).status,403);
+  assert.equal(calls.length, 0);
+  const list = await request('/api/help/models');
+  assert.equal(list.body.models[0].name,'local-test:1b');
+  const answer = await request('/api/help/ask', {question:'What now?',model:'local-test:1b',snapshot:{connected:true,secret:'MUST_NOT_REACH_MODEL'}});
+  assert.equal(answer.status,200); assert.equal(answer.body.ok,true);
+  const prompt = calls.find(call=>call.url.endsWith('/api/chat')).options.body;
+  assert.equal(prompt.includes('MUST_NOT_REACH_MODEL'),false);
+  assert.match(prompt, /\\"connected\\":false/);
+  assert.deepEqual(port.writes,[]); assert.equal(service.controller.connected,false);
+  const denied = await fetch(origin+'/api/help/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:'hi',model:'local-test:1b'})});
+  assert.equal(denied.status,403);
+});
+
+test('an armed machine cannot start local AI inference', async t => {
+  let requests=0;
+  const { service, request, claim } = await setup(t,{machineHelpOptions:{fetchImpl:async()=>{requests++;throw new Error('Must not be called');}}});
+  await claim(); await request('/api/connect',{port:'COM7'}); await request('/api/command',{action:'arm',confirmed:true});
+  assert.equal(service.controller.armed,true);
+  const answer=await request('/api/help/ask',{question:'Explain',model:'local-test:1b'});
+  assert.equal(answer.status,400); assert.match(answer.body.error,/Disarm/); assert.equal(requests,0);
+  await request('/api/command',{action:'disarm'});
+});

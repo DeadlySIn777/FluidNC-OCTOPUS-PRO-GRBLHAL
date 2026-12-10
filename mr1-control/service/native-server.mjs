@@ -14,6 +14,7 @@ import { validateConfigurationJournalEvent } from './mr1-telemetry-service.mjs';
 import { createNativeCommissioning } from './native-commissioning.mjs';
 import { planNativeWorkflow, executeNativeWorkflow } from './native-workflows.mjs';
 import { verifyNativeFirmware } from './native-firmware.mjs';
+import { createMachineHelp } from './machine-help.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.glb': 'model/gltf-binary', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.jpg': 'image/jpeg', '.bin': 'application/octet-stream' };
@@ -50,6 +51,7 @@ export async function createNativeServer(options = {}) {
   let journalReady = reconciliation.requiresReview !== true;
   const clients = new Set();
   const fission = createFissionProcessor();
+  const machineHelp = createMachineHelp(options.machineHelpOptions);
   let qualification = null;
   let token = null;
   let ownerSeen = 0;
@@ -148,6 +150,7 @@ export async function createNativeServer(options = {}) {
       const url = new URL(req.url, origin);
       if (url.pathname.startsWith('/api/') || ['/events', '/health', '/controller/preflight', '/latency/ping', '/optimize/fission', '/journal/export', '/journal/configuration'].includes(url.pathname)) {
         if (req.method === 'GET') {
+          if (url.pathname === '/api/help/models') return json(res, 200, await machineHelp.models());
           if (url.pathname === '/api/ports') return json(res, 200, await listPorts());
           if (url.pathname === '/api/state') return json(res, 200, { ...controller.snapshot(), journalReady, reconciliation, qualification, firmwareArtifact, commissioning: commissioning.snapshot(), installationRoot: ROOT });
           if (url.pathname === '/health') return json(res, 200, bridge());
@@ -173,6 +176,13 @@ export async function createNativeServer(options = {}) {
         const input = await body(req);
         if (closing) return json(res, 503, { error: 'The local controller service is shutting down.' });
         if (!input || typeof input !== 'object' || Array.isArray(input)) throw new Error('JSON object required.');
+        if (url.pathname === '/api/help/ask') {
+          if (controller.armed || controller.busy) throw new Error('Disarm and finish the current operation before asking the local AI.');
+          // Only a fresh server-owned snapshot reaches the model. No lease,
+          // command queue, client-provided telemetry, or controller tool access.
+          const snapshot = { ...controller.snapshot(), journalReady, commissioning: commissioning.snapshot() };
+          return json(res, 200, await machineHelp.ask({ question: input.question, model: input.model, snapshot }));
+        }
         if (url.pathname === '/journal/configuration') {
           const event = validateConfigurationJournalEvent(input);
           const record = await audit('browser.configuration', event);
@@ -292,7 +302,7 @@ export async function createNativeServer(options = {}) {
         });
       }
       if (req.method !== 'GET' && req.method !== 'HEAD') return json(res, 405, { error: 'Method not allowed.' });
-      const relative = decodeURIComponent(url.pathname).replace(/^\/+/, '') || 'index.html';
+      const relative = decodeURIComponent(url.pathname).replace(/^\/+/, '') || 'start.html';
       const file = resolve(webRoot, relative);
       if (!file.startsWith(webRoot + sep)) return json(res, 403, { error: 'Path not allowed.' });
       const info = await stat(file);
