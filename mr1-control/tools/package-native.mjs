@@ -3,11 +3,15 @@ import { createHash } from 'node:crypto';
 import { resolve, dirname, relative, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
-import { verifyNativeFirmware } from '../service/native-firmware.mjs';
 import { isOutsideDirectory } from './path-containment.mjs';
+import { assertWindowsPackageRuntime, checkInstallation, formatInstallationReport } from './check-installation.mjs';
 
 const app = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-await verifyNativeFirmware(join(app, 'dist'));
+// The bundled executable and serial bindings must come from a real Windows
+// installation. Renaming this process's Linux executable cannot cross-compile it.
+assertWindowsPackageRuntime();
+const installation = await checkInstallation({ appRoot: app });
+if (!installation.ready) throw new Error(formatInstallationReport(installation));
 const sourceRevision = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: app, encoding: 'utf8' }).trim();
 const sourceDirty = execFileSync('git', ['status', '--porcelain'], { cwd: app, encoding: 'utf8' }).trim().length > 0;
 const destination = process.argv[2] && resolve(process.argv[2]);
@@ -15,8 +19,10 @@ if (!destination || !isOutsideDirectory(app, destination)) throw new Error('Spec
 // Never delete or replace an existing package; use a new directory per build.
 await mkdir(destination);
 for (const name of ['dist', 'src', 'service', 'post-processors']) await cp(join(app, name), join(destination, name), { recursive: true });
-for (const name of ['package.json', 'package-lock.json', 'NATIVE_CONTROL.md', 'THIRD-PARTY-NOTICES.md', 'index.html', 'vite.config.js']) await cp(join(app, name), join(destination, name));
-for (const name of ['START-MR1-NATIVE.cmd', 'START-MR1-NATIVE.ps1']) await cp(join(app, 'portable', name), join(destination, name));
+for (const name of ['package.json', 'package-lock.json', 'START-HERE.md', 'START-HERE.html', 'NATIVE_CONTROL.md', 'THIRD-PARTY-NOTICES.md', 'index.html', 'start.html', 'vite.config.js']) await cp(join(app, name), join(destination, name));
+for (const name of ['START-MR1-NATIVE.cmd', 'START-MR1-NATIVE.ps1', 'DIAGNOSE-MR1.cmd']) await cp(join(app, 'portable', name), join(destination, name));
+await mkdir(join(destination, 'tools'));
+for (const name of ['check-installation.mjs', 'path-containment.mjs', 'installation-identity.mjs', 'startup-diagnostics.mjs']) await cp(join(app, 'tools', name), join(destination, 'tools', name));
 await mkdir(join(destination, 'runtime'));
 await cp(process.execPath, join(destination, 'runtime', 'node.exe'));
 const copied = new Map();
@@ -41,6 +47,10 @@ async function copyDependency(name, from) {
   for (const child of Object.keys(manifest.dependencies ?? {})) await copyDependency(child, directory);
 }
 await copyDependency('serialport', app);
+// Recheck the actual copied files, dependencies and exact firmware before a
+// successful package can receive a build manifest. This still opens no ports.
+const packagedInstallation = await checkInstallation({ appRoot: destination, mode: 'package' });
+if (!packagedInstallation.ready) throw new Error(formatInstallationReport(packagedInstallation));
 const artifacts = [];
 async function inventory(directory) {
   for (const entry of await readdir(directory, { withFileTypes: true })) {

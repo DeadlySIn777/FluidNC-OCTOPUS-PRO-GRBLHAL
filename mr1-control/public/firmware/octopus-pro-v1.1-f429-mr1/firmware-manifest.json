@@ -1,7 +1,7 @@
 {
   "schema": "mr1-controller-firmware-v1",
-  "candidateId": "mr1-f429-production-2026-08-27",
-  "releaseState": "SOURCE CANDIDATE - PHYSICAL FLASH UNVERIFIED",
+  "candidateId": "octopus-pro-v1.1-f429-mr1-mr1h-2026-12-10",
+  "releaseState": "PRIVATE ENGINEERING CANDIDATE - UNCOMMISSIONED / PHYSICAL FLASH UNVERIFIED",
   "boardIdentity": {
     "manufacturer": "BIGTREETECH",
     "model": "Octopus Pro",
@@ -26,8 +26,8 @@
   },
   "artifact": {
     "filename": "firmware.bin",
-    "bytes": 221304,
-    "sha256": "F4AB32BD2CB7D0985A07915CF1C4349A3A7FD8546C765265B23EB98B904E5E9D"
+    "bytes": 222320,
+    "sha256": "A5023168D1C17CDF537881E4D298785568E99BAE61574EE6F7AE9E7FE40F2AF9"
   },
   "preflight": {
     "protocol": "mr1-controller-preflight-v1",
@@ -38,15 +38,75 @@
     "simulationAccepted": false
   },
   "validation": {
-    "cleanBuild": "PASS",
+    "cleanBuild": "PASS - TWO SEPARATE CLEAN RAW IMAGES MATCH",
     "profileAudit": "PASS",
     "workflowTests": "6 OF 6 PASS",
     "physicalFlash": "NOT RUN",
-    "physicalMotionPermitted": false
+    "physicalMotionPermitted": false,
+    "nativeAlarmTests": "PASS - PRODUCTION, SERVO-AXIS-LAB, DISABLED MODULE VARIANTS",
+    "releaseBuilderTests": "12 OF 12 PASS",
+    "onDeviceFlashVerified": false,
+    "physicalCommissioning": false,
+    "nativeHomeTests": "PASS - ALL 16 MASKS, 256 HOME/ALARM COMBINATIONS, CALLBACK ORDERS, PRODUCTION/LAB/DISABLED VARIANTS"
   },
   "sources": [
     "https://github.com/bigtreetech/docs/blob/master/docs/Octopus%20Pro.md",
     "https://github.com/bigtreetech/BIGTREETECH-OCTOPUS-Pro",
-    "grblHAL-STM32F4/mr1/BUILD_REPORT.md"
-  ]
+    "grblHAL-STM32F4/mr1/releases/2026-12-10-mr1h-candidate.json",
+    "grblHAL-STM32F4/SOURCE-PROVENANCE.md",
+    "grblHAL-STM32F4/FIRMWARE-KNOWN-ISSUES.md",
+    "grblHAL-STM32F4/mr1/HOME_DIAGNOSTICS.md"
+  ],
+  "distributionScope": "PRIVATE MACHINE BUILD; PUBLIC LINKED-BINARY DISTRIBUTION WITHHELD",
+  "provenance": {
+    "manifestPath": "grblHAL-STM32F4/mr1/releases/2026-12-10-mr1h-candidate.json",
+    "manifestSha256": "37c9ee5ad21da712c09966333e57eda1948a473a7fe2b494ff681347c1979b95",
+    "sourceCommit": "58f47f746ef6f000213f9fdf16abd1b4d58c5023",
+    "sourceTree": "25263e1fd939ab773f0626f8591a623c5fc611e2",
+    "sourceSnapshotSha256": "2bb287b832929848c878e9951240d14f0134ebf036b1ab1f044012295726e764",
+    "sourceInputsSha256": "e5cfbe5d96098867b70db89a8309842ac72e80775b3dd883e2a9c4662955f373",
+    "builderSha256": "330794183208bb2c9c6c42b314ff1815e8c212084e10c7b77d37827a30025a7d",
+    "buildResultSha256": "aaa14398d1e806c9551599f3cecee3c2b517954bd4a3383ae5b2f3c448c47e40"
+  },
+  "verificationScope": "Bundled-file hash and source/build provenance only. An already-flashed controller cannot be identified or approved from this package; exact physical preflight and fresh flash/commissioning evidence remain required.",
+  "diagnostics": {
+    "protocol": "MR1F:1,mask",
+    "inputs": "Raw HIGH bits 0..3: X PG12, Y-left PG13, Z PG14, Y-right PG15",
+    "scope": "Instantaneous read-only snapshot; no per-axis latching or stop authority. PB1 remains the separate aggregate stop path.",
+    "home": {
+      "protocol": "MR1H:1,mask",
+      "query": "$MR1H",
+      "inputs": "Raw HIGH bits 0..3: X PG6, Y-left PG9, Z PG10, Y-right PG11",
+      "scope": "Instantaneous independent electrical levels before inversion; no installed-switch, active-polarity, homing or commissioning inference. Existing limit, homing, interrupt and motion behavior is unchanged."
+    }
+  },
+  "historicalReference": {
+    "candidateId": "mr1-f429-production-2026-08-27",
+    "artifact": {
+      "filename": "firmware.bin",
+      "bytes": 221304,
+      "sha256": "F4AB32BD2CB7D0985A07915CF1C4349A3A7FD8546C765265B23EB98B904E5E9D"
+    },
+    "buildReport": "grblHAL-STM32F4/mr1/BUILD_REPORT.md",
+    "status": "Historical reference only; not the current bundled candidate"
+  },
+  "previousCandidate": {
+    "candidateId": "octopus-pro-v1.1-f429-mr1-mr1f-2026-12-10",
+    "artifact": {
+      "filename": "firmware.bin",
+      "bytes": 221864,
+      "sha256": "D7960EF8E277E254B89C14D3CB066F6FC53DCCC2B0C211DD13CEB18560B1C5D1"
+    },
+    "provenance": {
+      "manifestPath": "grblHAL-STM32F4/mr1/releases/2026-12-10-mr1f-candidate.json",
+      "manifestSha256": "2a87e32f7ddd630d40b072ae7b168a7dd07a074127c1b592e131a6cd80681eb5",
+      "sourceCommit": "00aea34a6f3d7d7b71682702b777179a72a37f4a",
+      "sourceTree": "9d32890565332993004eb613c63d45c6008e54cf",
+      "sourceSnapshotSha256": "28678c64160b4f5ff95e49e2afcf7492bbc817b4c1790ba8fafcf0a896a905f0",
+      "sourceInputsSha256": "d311d21326bcedab1fb3dc69d9594f535fc62c1970b784ff3409d1ae844faf66",
+      "builderSha256": "330794183208bb2c9c6c42b314ff1815e8c212084e10c7b77d37827a30025a7d",
+      "buildResultSha256": "323c5f0f775ba72f88dcc069e8ab12e30db5eb51c6a10b70aa26629d46807251"
+    },
+    "status": "Previous MR1F-only private candidate; not the current bundled image and not on-device acceptance evidence."
+  }
 }

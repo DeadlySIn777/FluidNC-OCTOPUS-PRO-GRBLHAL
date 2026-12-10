@@ -81,7 +81,7 @@ export async function createNativeCommissioning({ controller: c, directory, firm
   }
   const manager = {
     snapshot() {
-      return { session: session ? commissioningSessionState(session) : null,
+      return { machineId: record?.machineId ?? null, session: session ? commissioningSessionState(session) : null,
         definitions: COMMISSIONING_ACCESS_STAGES,
         access: record && c.preflight ? evaluateCommissioningAccess(record, context()) : null,
         evidenceLoaded: Boolean(record), recovery: { required: Boolean(debt || recoveryError), error: recoveryError,

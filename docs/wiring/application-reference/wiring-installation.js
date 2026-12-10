@@ -12,13 +12,13 @@ export const WIRING_AUDIT = Object.freeze({
   upstreamTargetState: "UNTESTED / QUALIFICATION REQUIRED",
   officialPinoutSha256: "D360491AD8E1F738B1E784BFD62CC2C0F2B4C396D6CD069B9743D62AAB0EE285",
   officialUsbPowerImageSha256: "55146E2A8174B40723E95EBEA305DB2168590F879756B314DFF23E49F6BD53A0",
-  productionFirmwareSha256: "F4AB32BD2CB7D0985A07915CF1C4349A3A7FD8546C765265B23EB98B904E5E9D",
-  productionFirmwareBytes: 221304,
+  productionFirmwareSha256: "A5023168D1C17CDF537881E4D298785568E99BAE61574EE6F7AE9E7FE40F2AF9",
+  productionFirmwareBytes: 222320,
   productionState: "PHYSICAL COMMISSIONING LOCKED",
 });
 
 export const OCTOPUS_FIRMWARE_CANDIDATE = Object.freeze({
-  candidateId: "mr1-f429-production-2026-08-27",
+  candidateId: "octopus-pro-v1.1-f429-mr1-mr1h-2026-12-10",
   board: "BIGTREETECH OCTOPUS PRO V1.1",
   mcu: "STM32F429ZGT6",
   crystalHz: 8000000,
@@ -33,7 +33,7 @@ export const OCTOPUS_FIRMWARE_CANDIDATE = Object.freeze({
   preflightMaxAgeMs: 15 * 60 * 1000,
   downloadPath: "/firmware/octopus-pro-v1.1-f429-mr1/firmware.bin",
   manifestPath: "/firmware/octopus-pro-v1.1-f429-mr1/firmware-manifest.json",
-  state: "SOURCE CANDIDATE / PHYSICAL FLASH UNVERIFIED",
+  state: "PRIVATE ENGINEERING CANDIDATE / PHYSICAL FLASH UNVERIFIED",
 });
 
 export const WIRING_REFERENCE_SOURCES = Object.freeze([

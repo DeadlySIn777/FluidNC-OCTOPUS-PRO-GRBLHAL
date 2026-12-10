@@ -7060,8 +7060,8 @@
     },
     {
       "path": "Inc/mr1_octopus_config.h",
-      "bytes": 8647,
-      "sha256": "21e3fac5391458eaf05d71d610bfbc826d518d38bb891b3d917d1a37fda47f51"
+      "bytes": 8897,
+      "sha256": "51faab755aa47c4529829d49268779885d74fd950aa8d3a7024af7ea7c9a7af5"
     },
     {
       "path": "Inc/mr1_servo_axis_lab_config.h",
@@ -8585,8 +8585,8 @@
     },
     {
       "path": "SOURCE-PROVENANCE.md",
-      "bytes": 8959,
-      "sha256": "b15b8ccf1111dca1fd3dbba6741e807cd0cd3f92094ae4a2de9e826322417a9d"
+      "bytes": 9911,
+      "sha256": "ef291da862dbbd5320c5c96aad585f6bbfe67621025e21cb516760bc9d1114fb"
     },
     {
       "path": "spindle/.gitattributes",
@@ -8705,8 +8705,8 @@
     },
     {
       "path": "Src/driver.c",
-      "bytes": 125762,
-      "sha256": "869b3b74402d4d39829a9ad25244eadecfdd8c7bb9e8ebc81987f1d06c077cb6"
+      "bytes": 125923,
+      "sha256": "94d515076c3843a534b996b6930b85149e66487293bdaf780d061821f7aa994f"
     },
     {
       "path": "Src/driver_spindles.c",
@@ -8985,8 +8985,8 @@
     },
     {
       "path": "tools/validate_mr1_profile.py",
-      "bytes": 46312,
-      "sha256": "2814781946cd6830fccf29777e2b32dd70682573ad1adea27ee30693639bfee2"
+      "bytes": 47120,
+      "sha256": "1eea8eb8150efe901d9685ee5d71fe6ac922524feb08e5995250d49cc2095c14"
     },
     {
       "path": "tools/verify_source_export.py",
@@ -9080,8 +9080,8 @@
     },
     {
       "path": "tools/test_mr1_alarm.py",
-      "bytes": 1658,
-      "sha256": "96a31de4907157a68c9e220edec8b3454d9b41dd4531d4efacc2b0a321e6d2f7"
+      "bytes": 1966,
+      "sha256": "f39eaafe872d0963d7c4dbb3b6f34a92984b1e3d4ae3fc40b70152ab26adac70"
     },
     {
       "path": "tools/tests/mr1_alarm/driver.h",
@@ -9092,6 +9092,26 @@
       "path": "tools/tests/mr1_alarm/test_mr1_alarm.c",
       "bytes": 3268,
       "sha256": "571734fa57f3790d51f47e81c09a791dd90a8cc9d309e357eaa47aa21c0ecd12"
+    },
+    {
+      "path": "Src/mr1_home.c",
+      "bytes": 2965,
+      "sha256": "419cc22e84bb1040d965fedf01ead8f42cb5c7e616d19c73976b44ef2878cafa"
+    },
+    {
+      "path": "mr1/HOME_DIAGNOSTICS.md",
+      "bytes": 3721,
+      "sha256": "f4e0885523eb1b2823b5f615b7567cde84fc87edae1876a1343980e29e424d26"
+    },
+    {
+      "path": "tools/test_mr1_home.py",
+      "bytes": 2405,
+      "sha256": "aa12d4bb1b7b447f983e61926a83361ab00613bfbc2e1aa09ff59ae1cff2a8db"
+    },
+    {
+      "path": "tools/tests/mr1_home/test_mr1_home.c",
+      "bytes": 6713,
+      "sha256": "7e3db5d47ab45709c149129ee2747f378bf427e271811628898eb24ca76b64b2"
     }
   ],
   "releaseOverlayFiles": [
@@ -9132,19 +9152,21 @@
     "workflowTests": "6/6 PASS",
     "compiledImage": "Local candidate built and vector-audited; not included in source export and not substituted for pinned deployment image.",
     "physicalAcceptance": false,
-    "sourceLogicIntegrity": "Original upstream records retained; local MR1 alarm diagnostic module, compile gate and driver hook are declared in local alarm update below.",
+    "sourceLogicIntegrity": "Original upstream and previous local alarm records retained; current home diagnostic module, gate and driver hook are declared in localHomeUpdate.",
     "canonicalProfiles": "io-manifest.json now declares MR1F:1 reporting; installed support remains unknown.",
-    "documentationOverlay": "alarm-and-command-supply-2026-09-27"
+    "documentationOverlay": "alarm-and-command-supply-2026-09-27",
+    "homeDiagnostics": "PASS: actual C module and MR1F coexistence tests; compiled image must satisfy the current profile validator after a committed-source build."
   },
   "validatedAt": "2026-09-27T05:57:30.428623+00:00",
   "postExportChanges": {
     "reason": "Historical audit corrections are retained. Local 2026-09-27 changes add sampled MR1F diagnostics, host tests and selected alarm/command-supply wiring; original upstream commit metadata is not a claim that local source remains identical.",
     "sourceExceptions": {
       "Inc/my_machine.h": "network credential placeholders; -D OVERRIDE_MY_MACHINE excludes it from every environment",
-      "Inc/mr1_octopus_config.h": "MR1F:1 sampled raw GPIO diagnostics; PB1 protective path unchanged",
-      "Src/driver.c": "MR1F:1 sampled raw GPIO diagnostics; PB1 protective path unchanged",
+      "Inc/mr1_octopus_config.h": "Independent MR1F/MR1H compile-time diagnostic gates; profile/motion setting values unchanged",
+      "Src/driver.c": "Gated initialization of read-only MR1F/MR1H reporting; homing/limit/IRQ/motion paths unchanged",
       "Src/mr1_alarm.c": "MR1F:1 sampled raw GPIO diagnostics; PB1 protective path unchanged",
-      "boards/btt_octopus_pro_mr1_map.h": "MR1F:1 sampled raw GPIO diagnostics; PB1 protective path unchanged"
+      "boards/btt_octopus_pro_mr1_map.h": "MR1F:1 sampled raw GPIO diagnostics; PB1 protective path unchanged",
+      "Src/mr1_home.c": "MR1H v1 samples four independent raw home levels only; existing protective paths unchanged"
     },
     "relocated": [
       "check_settings.py",
@@ -9527,6 +9549,92 @@
       "binaryVectors": "PASS: 0x08008000 load, 0x20030000 SP, 0x08032D25 reset"
     },
     "candidateSha256": "8e9318d9395fc43a7ee0674b55252d387327609f0ee7c4bb0101ad48af108d37",
+    "pinnedDeploymentImageChanged": false,
+    "hardwareFlashed": false,
+    "physicalAcceptance": false
+  },
+  "localHomeUpdate": {
+    "id": "independent-home-diagnostics-2026-12-10",
+    "capturedUtc": "2026-12-10T08:03:42.064413+00:00",
+    "baseCommit": "51b81e602489816ab862dfb3a311d2d629d5d743",
+    "scope": "Read-only independent MR1H home-input telemetry, separately gated from MR1F. No existing GPIO, inversion, IRQ, homing, limit, motion, or accepted deployment setting changes.",
+    "protocol": {
+      "field": "MR1H",
+      "version": 1,
+      "encoding": "decimal raw HIGH mask 0..15",
+      "bits": {
+        "0": "X/STOP0/PG6",
+        "1": "Y-left/STOP1/PG9",
+        "2": "Z/STOP2/PG10",
+        "3": "Y-right/STOP3/PG11"
+      },
+      "readOnlyQuery": "$MR1H",
+      "samplesLatched": false,
+      "healthyStateInferred": false
+    },
+    "files": [
+      {
+        "path": "Inc/mr1_octopus_config.h",
+        "bytes": 8897,
+        "sha256": "51faab755aa47c4529829d49268779885d74fd950aa8d3a7024af7ea7c9a7af5",
+        "previousSha256": "21e3fac5391458eaf05d71d610bfbc826d518d38bb891b3d917d1a37fda47f51"
+      },
+      {
+        "path": "Src/driver.c",
+        "bytes": 125923,
+        "sha256": "94d515076c3843a534b996b6930b85149e66487293bdaf780d061821f7aa994f",
+        "previousSha256": "869b3b74402d4d39829a9ad25244eadecfdd8c7bb9e8ebc81987f1d06c077cb6"
+      },
+      {
+        "path": "Src/mr1_home.c",
+        "bytes": 2965,
+        "sha256": "419cc22e84bb1040d965fedf01ead8f42cb5c7e616d19c73976b44ef2878cafa",
+        "previousSha256": null
+      },
+      {
+        "path": "tools/test_mr1_alarm.py",
+        "bytes": 1966,
+        "sha256": "f39eaafe872d0963d7c4dbb3b6f34a92984b1e3d4ae3fc40b70152ab26adac70",
+        "previousSha256": "96a31de4907157a68c9e220edec8b3454d9b41dd4531d4efacc2b0a321e6d2f7"
+      },
+      {
+        "path": "tools/test_mr1_home.py",
+        "bytes": 2405,
+        "sha256": "aa12d4bb1b7b447f983e61926a83361ab00613bfbc2e1aa09ff59ae1cff2a8db",
+        "previousSha256": null
+      },
+      {
+        "path": "tools/tests/mr1_home/test_mr1_home.c",
+        "bytes": 6713,
+        "sha256": "7e3db5d47ab45709c149129ee2747f378bf427e271811628898eb24ca76b64b2",
+        "previousSha256": null
+      },
+      {
+        "path": "tools/validate_mr1_profile.py",
+        "bytes": 47120,
+        "sha256": "1eea8eb8150efe901d9685ee5d71fe6ac922524feb08e5995250d49cc2095c14",
+        "previousSha256": "2814781946cd6830fccf29777e2b32dd70682573ad1adea27ee30693639bfee2"
+      },
+      {
+        "path": "mr1/HOME_DIAGNOSTICS.md",
+        "bytes": 3721,
+        "sha256": "f4e0885523eb1b2823b5f615b7567cde84fc87edae1876a1343980e29e424d26",
+        "previousSha256": null
+      },
+      {
+        "path": "SOURCE-PROVENANCE.md",
+        "bytes": 9911,
+        "sha256": "ef291da862dbbd5320c5c96aad585f6bbfe67621025e21cb516760bc9d1114fb",
+        "previousSha256": "b15b8ccf1111dca1fd3dbba6741e807cd0cd3f92094ae4a2de9e826322417a9d"
+      }
+    ],
+    "tests": {
+      "actualCModules": "PASS: all 16 home masks, 256 independent home/alarm combinations, fresh isolated queries, callback chains in both orders, production/lab mappings, home/alarm/both-disabled configurations",
+      "existingAlarmTests": "PASS",
+      "releaseEntryPoint": "tools/test_mr1_alarm.py includes tools/test_mr1_home.py",
+      "productionArmBuild": "Requires committed-source build and a separate candidate record"
+    },
+    "candidateSha256": null,
     "pinnedDeploymentImageChanged": false,
     "hardwareFlashed": false,
     "physicalAcceptance": false

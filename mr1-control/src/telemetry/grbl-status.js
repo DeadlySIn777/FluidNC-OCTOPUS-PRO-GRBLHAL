@@ -105,6 +105,11 @@ export function parseDriveFaultInputs(value) {
     high: Object.fromEntries(["x", "yl", "z", "yr"].map((axis, bit) => [axis, Boolean(rawHighMask & (1 << bit))])) };
 }
 
+// Raw home pin levels are separate from logical/combined limit state.
+export function parseHomeInputs(value) {
+  return parseDriveFaultInputs(value);
+}
+
 export function parseGrblStatus(line, previous = null, options = {}) {
   const raw = String(line ?? "").trim();
   if (!raw.startsWith("<") || !raw.endsWith(">")) return null;
@@ -130,7 +135,7 @@ export function parseGrblStatus(line, previous = null, options = {}) {
 
   const knownFields = new Set([
     "MPos", "WPos", "WCO", "Bf", "Ln", "DTG", "FS", "F", "Pn", "Ov", "A", "WCS", "Sc", "AR", "MPG",
-    "H", "T", "P", "TLR", "FW", "MR1F",
+    "H", "T", "P", "TLR", "FW", "MR1F", "MR1H",
   ]);
   const extra = {};
   for (const [key, value] of fields) {
@@ -158,6 +163,8 @@ export function parseGrblStatus(line, previous = null, options = {}) {
     // Never carry this forward when a frame omits it (including older firmware).
     driveFaultInputs: parts.filter(part => part.startsWith("MR1F:")).length === 1
       ? parseDriveFaultInputs(fields.get("MR1F")) : null,
+    homeInputs: parts.filter(part => part.startsWith("MR1H:")).length === 1
+      ? parseHomeInputs(fields.get("MR1H")) : null,
     overrides: fields.has("Ov")
       ? {
         feed: overrides[0] ?? null,
@@ -189,6 +196,9 @@ export function parseControllerLine(line, previous = null, options = {}) {
 
   const status = parseGrblStatus(raw, previous, options);
   if (status) return { type: "status", status };
+
+  const homeQuery = raw.match(/^\[MR1H:(.*)\]$/);
+  if (homeQuery) return { type: "home-inputs", inputs: parseHomeInputs(homeQuery[1]), raw };
 
   const faultQuery = raw.match(/^\[MR1F:(.*)\]$/);
   if (faultQuery) return { type: "drive-fault-inputs", inputs: parseDriveFaultInputs(faultQuery[1]), raw };

@@ -112,7 +112,7 @@ The browser never talks to the serial port. The native service is the only machi
 
 The software is built to **fail closed**: missing evidence never turns into permission.
 
-- **Pinned firmware.** The service refuses to start unless the exact firmware image is present: 221,304 bytes, SHA-256 `F4AB32BD…E9D`. There is no bypass flag.
+- **Pinned firmware.** The service refuses to start unless the exact December 10 private engineering image is present: 222,320 bytes, SHA-256 `A5023168…F2AF9`. Its [release record](grblHAL-STM32F4/mr1/releases/2026-12-10-mr1h-candidate.json) records two identical clean raw builds. There is no bypass flag or inferred on-device flash acceptance.
 - **Read-only preflight.** Board identity and all 66 pinned `$` settings are read and compared before anything can arm. A mismatch blocks.
 - **One owner, short lease.**
   - A 4 s browser lease is renewed by a dedicated worker, so hidden tabs aren't throttled into a stop.
@@ -132,11 +132,14 @@ The software is built to **fail closed**: missing evidence never turns into perm
   - bad arc geometry and feed, Z-feed and spindle-speed ceilings
   - realtime characters, nested comments and oversized lines
 - **Staged commissioning.** Motion stays locked until each stage has recorded physical evidence.
+- **Measured scale correction.** Setup can review and apply one of `$100`–`$102` within 5% of the original scale. A durable backup precedes the write; complete readback precedes the local profile commit. Interrupted writes require explicit restoration, and prior qualification is invalidated.
 
 > [!IMPORTANT]
 > None of this replaces a hardwired, fail-safe E-stop that removes hazardous energy. That design is still an open hold. See [Status](#status).
 
 ## Quick start
+
+For the private portable Windows package, extract the complete ZIP and run `START-MR1-NATIVE.cmd`. Its Windows runtime, serial binding, current firmware, matching source archive and offline wiring guide are included. Node/npm installation is unnecessary. The package was assembled on Linux; actual Windows launch and physical commissioning remain to be verified on the machine PC.
 
 Use **Node.js 24** on Windows with a local checkout. In PowerShell:
 
@@ -150,16 +153,16 @@ npm test
 **Look around without hardware.** Start the development preview. It needs no firmware or controller.
 
 ```powershell
-npm run dev          # then open http://127.0.0.1:5173/
+npm run dev          # then open http://127.0.0.1:5173/start.html?native=1
 ```
 
 **Run the native controller.** The service needs the exact pinned firmware file. The public tree has its hash, manifest and source, but not the binary. Import it by following [local assets](docs/LOCAL-ASSETS.md), rebuild, then:
 
 ```powershell
-npm run controller   # then open http://127.0.0.1:5174/?native=1
+npm run controller   # then open http://127.0.0.1:5174/start.html?native=1
 ```
 
-`START-MR1-SOURCE.cmd` is an equivalent foreground launcher. No COM port opens automatically. Choosing a port and commissioning are always explicit operator steps.
+`START-MR1-SOURCE.cmd` checks the installation, starts the local service in the background and opens the simple Wire → Setup / tune → Cut page. Follow [START-HERE.md](mr1-control/START-HERE.md). No COM port opens automatically. Choosing a port and commissioning are explicit operator steps. The original workspace is available through the Advanced workspace link. The guided view includes separate raw MR1H input levels, operator-labelled observations, a task-by-task setup view, measured scale correction, and XY/XZ/YZ/isometric program review. A local diagnostic report can identify an old background service without starting a second copy.
 
 ## Wiring guide
 
@@ -213,7 +216,7 @@ Tests use synthetic serial ports and temporary journals; they never open a real 
 
 **Software**
 - [x] Full audit of the app, service, validator, CAM, wiring data, firmware tree and legacy archive
-- [x] Audit defects fixed, each with regression tests; CI green on Windows
+- [x] Source audit corrections covered by regression tests; current validation evidence is recorded in the change's PR
 
 **Hardware and design holds, before energizing**
 - [ ] Hardwired stop chain and cabinet power design: contactor or STO for the spindle servo, Z-drop analysis, coolant in the stop chain

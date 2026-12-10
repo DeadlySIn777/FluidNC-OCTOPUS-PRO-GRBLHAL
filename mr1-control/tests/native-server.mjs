@@ -74,9 +74,80 @@ async function syntheticQualification(controller) {
   return JSON.stringify(await createCommissioningBundle(record, context));
 }
 
-test('native HTTP service is offline and read-only at startup', async t => {
-  const { request, port } = await setup(t);
+function allowSyntheticScaleWrites(port) {
+  const original = port.write.bind(port);
+  port.write = (data, callback) => {
+    const command = typeof data === 'string' ? data.trim() : '';
+    const setting = command.match(/^\$(100|101|102)=([0-9.]+)$/);
+    if (setting) port.settingOverrides = { ...port.settingOverrides, [setting[1]]: Number(setting[2]) };
+    return original(data, callback);
+  };
+  port.homed = false;
+}
+
+test('HTTP calibration requires a reviewed proposal and persists a machine-bound verified overlay', async t => {
+  const { request, claim, port, service } = await setup(t);
+  allowSyntheticScaleWrites(port);
+  const measurement = { machineId:'MR1-12345678-1234-4123-8123-123456789ABC', axis:'x', commandedDistance:10,
+    measuredDistance:9.9, operator:'SYNTHETIC TEST', instrument:'SYNTHETIC indicator', confirmedMachine:true };
+  assert.equal((await request('/api/calibration/prepare', measurement)).status, 400);
+  assert.deepEqual(port.writes, []);
+  await claim();
+  assert.equal((await request('/api/connect', { port:'COM7' })).status, 200);
+  const reviewed = await request('/api/calibration/prepare', measurement);
+  assert.equal(reviewed.status, 200, reviewed.body.error);
+  assert.equal(reviewed.body.to, 323.23232);
+  assert.equal(port.writes.some(line => typeof line === 'string' && /^\$10[012]=/.test(line)), false);
+  assert.equal((await request('/api/calibration/apply', { proposalId:reviewed.body.proposalId, confirmed:false })).status, 400);
+  const applied = await request('/api/calibration/apply', { proposalId:reviewed.body.proposalId, confirmed:true });
+  assert.equal(applied.status, 200, applied.body.error);
+  assert.equal(applied.body.applied, true);
+  assert.equal(service.controller.motionQualified, false);
+  assert.equal(service.controller.profile.settings.find(setting => setting.id === 100).expected, 323.23232);
+  assert.deepEqual(port.writes.filter(line => typeof line === 'string' && /^\$10[012]=/.test(line)), ['$100=323.23232']);
+  await request('/api/disconnect', {});
+  assert.equal((await request('/api/connect', { port:'COM7' })).status, 200);
+  assert.equal((await request('/api/state')).body.calibration.bindingRequired, true);
+  assert.equal((await request('/api/command', { action:'arm', confirmed:true })).status, 400);
+  assert.equal((await request('/api/calibration/bind', { machineId:measurement.machineId, confirmed:true })).status, 200);
+  assert.equal((await request('/api/state')).body.calibration.bindingRequired, false);
+  assert.equal((await request('/api/command', { action:'arm', confirmed:true })).status, 400, 'Calibration confirmation never grants commissioning authority.');
+});
+
+test('STOP cancels calibration during durable backup and leaves explicit recovery without a late settings write', async t => {
+  const gate = delayedJournal('native.calibration.pending');
+  const { request, claim, port } = await setup(t, { journal:gate.journal, motionQualified:false });
+  allowSyntheticScaleWrites(port);
+  await claim(); await request('/api/connect', { port:'COM7' });
+  const reviewed = await request('/api/calibration/prepare', { machineId:'MR1-12345678-1234-4123-8123-123456789ABC',
+    axis:'x', commandedDistance:10, measuredDistance:9.9, operator:'SYNTHETIC TEST', instrument:'SYNTHETIC indicator', confirmedMachine:true });
+  assert.equal(reviewed.status, 200, reviewed.body.error);
+  gate.block();
+  const pending = request('/api/calibration/apply', { proposalId:reviewed.body.proposalId, confirmed:true });
+  await gate.started;
+  assert.equal((await request('/api/command', { action:'stop' })).status, 200);
+  gate.release();
+  assert.equal((await pending).status, 400);
   const state = (await request('/api/state')).body;
+  assert.equal(state.calibration.recovery.required, true);
+  assert.equal(state.armed, false);
+  assert.equal(port.writes.some(line => typeof line === 'string' && /^\$10[012]=/.test(line)), false);
+  assert.ok(port.writes.some(line => Array.isArray(line) && line[0] === REALTIME.reset));
+});
+
+test('native HTTP service is offline and read-only at startup', async t => {
+  let enumerations = 0;
+  const { request, port } = await setup(t, {listPorts:async()=>{enumerations++;return [{path:'COM7'}];}});
+  const info = (await request('/api/startup')).body;
+  assert.equal(info.protocol,'mr1-native-startup-v1');
+  assert.equal(info.processId,process.pid);
+  assert.equal(info.installationIdentity.schema,'mr1-installation-identity-v1');
+  assert.match(info.installationIdentity.sha256,/^[a-f0-9]{64}$/);
+  assert.equal(typeof info.dataDirectory,'string');
+  assert.deepEqual((await request('/api/startup')).body,info);
+  assert.equal((await request('/api/startup',undefined,{headers:{Origin:'https://untrusted.example'}})).status,403);
+  const state = (await request('/api/state')).body;
+  assert.equal(state.connectionId,null);assert.equal(enumerations,0);
   assert.equal(state.connected, false); assert.equal(state.armed, false); assert.deepEqual(port.writes, []);
   assert.equal((await request('/health')).body.mode, 'serial');
   assert.equal((await request('/api/ports')).body[0].path, 'COM7');
@@ -523,4 +594,39 @@ test('console close and crashes stop an armed controller before the process exit
     assert.equal(code, trigger === 'SIGHUP' ? 0 : 1, `${trigger}: ${stderr}`);
     if (trigger !== 'SIGHUP') assert.match(stderr, /synthetic (crash|rejection)/);
   }
+});
+
+
+test('local help is explicit, same-origin and read-only, using server-owned state', async t => {
+  const calls = [];
+  const fetchImpl = async (url, options) => {
+    calls.push({ url, options });
+    if (url.endsWith('/api/tags')) return Response.json({ models:[{ name:'local-test:1b', size:1000, details:{format:'gguf',parameter_size:'1B'} }] });
+    return Response.json({ done:true, message:{ role:'assistant', content:'The controller is disconnected. Check the Wire page.' } });
+  };
+  const { service, request, port, origin } = await setup(t, { machineHelpOptions:{fetchImpl} });
+  await request('/api/state');
+  assert.equal(calls.length, 0, 'opening or polling the app never invokes AI');
+  assert.equal((await request('/api/help/models', undefined, { headers:{ Origin:'https://example.invalid' } })).status,403);
+  assert.equal(calls.length, 0);
+  const list = await request('/api/help/models');
+  assert.equal(list.body.models[0].name,'local-test:1b');
+  const answer = await request('/api/help/ask', {question:'What now?',model:'local-test:1b',snapshot:{connected:true,secret:'MUST_NOT_REACH_MODEL'}});
+  assert.equal(answer.status,200); assert.equal(answer.body.ok,true);
+  const prompt = calls.find(call=>call.url.endsWith('/api/chat')).options.body;
+  assert.equal(prompt.includes('MUST_NOT_REACH_MODEL'),false);
+  assert.match(prompt, /\\"connected\\":false/);
+  assert.deepEqual(port.writes,[]); assert.equal(service.controller.connected,false);
+  const denied = await fetch(origin+'/api/help/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:'hi',model:'local-test:1b'})});
+  assert.equal(denied.status,403);
+});
+
+test('an armed machine cannot start local AI inference', async t => {
+  let requests=0;
+  const { service, request, claim } = await setup(t,{machineHelpOptions:{fetchImpl:async()=>{requests++;throw new Error('Must not be called');}}});
+  await claim(); await request('/api/connect',{port:'COM7'}); await request('/api/command',{action:'arm',confirmed:true});
+  assert.equal(service.controller.armed,true);
+  const answer=await request('/api/help/ask',{question:'Explain',model:'local-test:1b'});
+  assert.equal(answer.status,400); assert.match(answer.body.error,/Disarm/); assert.equal(requests,0);
+  await request('/api/command',{action:'disarm'});
 });

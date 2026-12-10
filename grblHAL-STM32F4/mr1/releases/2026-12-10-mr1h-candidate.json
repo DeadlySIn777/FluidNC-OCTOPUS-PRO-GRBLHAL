@@ -1,0 +1,615 @@
+{
+  "acceptance": {
+    "commissioned": false,
+    "deployedAcceptanceChanged": false,
+    "flashed": false,
+    "physicalTestsPassed": false
+  },
+  "binary": {
+    "applicationOrigin": "0x08008000",
+    "bootloaderBytesReserved": 32768,
+    "bytes": 222320,
+    "currentAlarmProtocolMarkersPresent": true,
+    "elfSha256": "c07b645f99ca78b05f74eba47503fb223b90fd7371e7c1b5e0e5b31f28136ab2",
+    "initialStackPointer": "0x20030000",
+    "mapSha256": "81c6069eec571cc94845c90e67a07ac9b049bb2ce45938ac5e641ebe08dfc166",
+    "rawImageMatchesElf": true,
+    "resetVector": "0x08032E65",
+    "sections": [
+      {
+        "bytes": 428,
+        "lma": "0x08008000",
+        "name": ".isr_vector",
+        "vma": "0x08008000"
+      },
+      {
+        "bytes": 175392,
+        "lma": "0x080081B0",
+        "name": ".text",
+        "vma": "0x080081B0"
+      },
+      {
+        "bytes": 41280,
+        "lma": "0x08032ED0",
+        "name": ".rodata",
+        "vma": "0x08032ED0"
+      },
+      {
+        "bytes": 0,
+        "lma": "0x0803D010",
+        "name": ".ARM.extab",
+        "vma": "0x0803D010"
+      },
+      {
+        "bytes": 8,
+        "lma": "0x0803D010",
+        "name": ".ARM",
+        "vma": "0x0803D010"
+      },
+      {
+        "bytes": 0,
+        "lma": "0x0803D018",
+        "name": ".preinit_array",
+        "vma": "0x0803D018"
+      },
+      {
+        "bytes": 4,
+        "lma": "0x0803D018",
+        "name": ".init_array",
+        "vma": "0x0803D018"
+      },
+      {
+        "bytes": 4,
+        "lma": "0x0803D01C",
+        "name": ".fini_array",
+        "vma": "0x0803D01C"
+      },
+      {
+        "bytes": 5200,
+        "lma": "0x0803D020",
+        "name": ".data",
+        "vma": "0x20000000"
+      },
+      {
+        "bytes": 0,
+        "lma": "0x10000000",
+        "name": ".ccmram",
+        "vma": "0x10000000"
+      },
+      {
+        "bytes": 21380,
+        "lma": "0x20001450",
+        "name": ".bss",
+        "vma": "0x20001450"
+      },
+      {
+        "bytes": 16388,
+        "lma": "0x200067D4",
+        "name": "._user_heap_stack",
+        "vma": "0x200067D4"
+      },
+      {
+        "bytes": 42,
+        "lma": "0x00000000",
+        "name": ".ARM.attributes",
+        "vma": "0x00000000"
+      },
+      {
+        "bytes": 126,
+        "lma": "0x00000000",
+        "name": ".comment",
+        "vma": "0x00000000"
+      },
+      {
+        "bytes": 8876,
+        "lma": "0x00000000",
+        "name": ".debug_frame",
+        "vma": "0x00000000"
+      }
+    ],
+    "sha256": "a5023168d1c17cdf537881e4d298785568e99bae61574ee6f7ae9e7fe40f2af9",
+    "reportedFlashBytes": 221872,
+    "reportedRamBytes": 26580,
+    "currentHomeProtocolMarkersPresent": true
+  },
+  "builder": {
+    "path": "tools/build-mr1-release.py",
+    "sha256": "330794183208bb2c9c6c42b314ff1815e8c212084e10c7b77d37827a30025a7d"
+  },
+  "builds": [
+    {
+      "binary": {
+        "applicationOrigin": "0x08008000",
+        "bootloaderBytesReserved": 32768,
+        "bytes": 222320,
+        "currentAlarmProtocolMarkersPresent": true,
+        "elfSha256": "c07b645f99ca78b05f74eba47503fb223b90fd7371e7c1b5e0e5b31f28136ab2",
+        "initialStackPointer": "0x20030000",
+        "mapSha256": "81c6069eec571cc94845c90e67a07ac9b049bb2ce45938ac5e641ebe08dfc166",
+        "rawImageMatchesElf": true,
+        "resetVector": "0x08032E65",
+        "sections": [
+          {
+            "bytes": 428,
+            "lma": "0x08008000",
+            "name": ".isr_vector",
+            "vma": "0x08008000"
+          },
+          {
+            "bytes": 175392,
+            "lma": "0x080081B0",
+            "name": ".text",
+            "vma": "0x080081B0"
+          },
+          {
+            "bytes": 41280,
+            "lma": "0x08032ED0",
+            "name": ".rodata",
+            "vma": "0x08032ED0"
+          },
+          {
+            "bytes": 0,
+            "lma": "0x0803D010",
+            "name": ".ARM.extab",
+            "vma": "0x0803D010"
+          },
+          {
+            "bytes": 8,
+            "lma": "0x0803D010",
+            "name": ".ARM",
+            "vma": "0x0803D010"
+          },
+          {
+            "bytes": 0,
+            "lma": "0x0803D018",
+            "name": ".preinit_array",
+            "vma": "0x0803D018"
+          },
+          {
+            "bytes": 4,
+            "lma": "0x0803D018",
+            "name": ".init_array",
+            "vma": "0x0803D018"
+          },
+          {
+            "bytes": 4,
+            "lma": "0x0803D01C",
+            "name": ".fini_array",
+            "vma": "0x0803D01C"
+          },
+          {
+            "bytes": 5200,
+            "lma": "0x0803D020",
+            "name": ".data",
+            "vma": "0x20000000"
+          },
+          {
+            "bytes": 0,
+            "lma": "0x10000000",
+            "name": ".ccmram",
+            "vma": "0x10000000"
+          },
+          {
+            "bytes": 21380,
+            "lma": "0x20001450",
+            "name": ".bss",
+            "vma": "0x20001450"
+          },
+          {
+            "bytes": 16388,
+            "lma": "0x200067D4",
+            "name": "._user_heap_stack",
+            "vma": "0x200067D4"
+          },
+          {
+            "bytes": 42,
+            "lma": "0x00000000",
+            "name": ".ARM.attributes",
+            "vma": "0x00000000"
+          },
+          {
+            "bytes": 126,
+            "lma": "0x00000000",
+            "name": ".comment",
+            "vma": "0x00000000"
+          },
+          {
+            "bytes": 8876,
+            "lma": "0x00000000",
+            "name": ".debug_frame",
+            "vma": "0x00000000"
+          }
+        ],
+        "sha256": "a5023168d1c17cdf537881e4d298785568e99bae61574ee6f7ae9e7fe40f2af9"
+      },
+      "compile": {
+        "exitCode": 0,
+        "log": "build.txt",
+        "logSha256": "a9066f2126910ab2e5a07bf41ea06c89d30305286c3002460eb418a0b63ec6f5"
+      },
+      "configurationSha256": "074cdebd95ae9d572c6f3b55256cb1fdb8c7d57e3e3f137b3f3a3d48fcc4bcb8",
+      "label": "build-a",
+      "profileAfter": {
+        "exitCode": 0,
+        "log": "profile-after.txt",
+        "logSha256": "ada828f42dd239b6d785766c84a1788c57a4409b66a7c032c65a4d66b263e736"
+      }
+    },
+    {
+      "binary": {
+        "applicationOrigin": "0x08008000",
+        "bootloaderBytesReserved": 32768,
+        "bytes": 222320,
+        "currentAlarmProtocolMarkersPresent": true,
+        "elfSha256": "f43d58bb058f60301c66e57991d6f836e7a2e90a54a7ce618d0565f67bde1a74",
+        "initialStackPointer": "0x20030000",
+        "mapSha256": "2748df0fae0a70ed495369e51e3a1cff3b199d0099ec2a3a76ae86f9ea0c0223",
+        "rawImageMatchesElf": true,
+        "resetVector": "0x08032E65",
+        "sections": [
+          {
+            "bytes": 428,
+            "lma": "0x08008000",
+            "name": ".isr_vector",
+            "vma": "0x08008000"
+          },
+          {
+            "bytes": 175392,
+            "lma": "0x080081B0",
+            "name": ".text",
+            "vma": "0x080081B0"
+          },
+          {
+            "bytes": 41280,
+            "lma": "0x08032ED0",
+            "name": ".rodata",
+            "vma": "0x08032ED0"
+          },
+          {
+            "bytes": 0,
+            "lma": "0x0803D010",
+            "name": ".ARM.extab",
+            "vma": "0x0803D010"
+          },
+          {
+            "bytes": 8,
+            "lma": "0x0803D010",
+            "name": ".ARM",
+            "vma": "0x0803D010"
+          },
+          {
+            "bytes": 0,
+            "lma": "0x0803D018",
+            "name": ".preinit_array",
+            "vma": "0x0803D018"
+          },
+          {
+            "bytes": 4,
+            "lma": "0x0803D018",
+            "name": ".init_array",
+            "vma": "0x0803D018"
+          },
+          {
+            "bytes": 4,
+            "lma": "0x0803D01C",
+            "name": ".fini_array",
+            "vma": "0x0803D01C"
+          },
+          {
+            "bytes": 5200,
+            "lma": "0x0803D020",
+            "name": ".data",
+            "vma": "0x20000000"
+          },
+          {
+            "bytes": 0,
+            "lma": "0x10000000",
+            "name": ".ccmram",
+            "vma": "0x10000000"
+          },
+          {
+            "bytes": 21380,
+            "lma": "0x20001450",
+            "name": ".bss",
+            "vma": "0x20001450"
+          },
+          {
+            "bytes": 16388,
+            "lma": "0x200067D4",
+            "name": "._user_heap_stack",
+            "vma": "0x200067D4"
+          },
+          {
+            "bytes": 42,
+            "lma": "0x00000000",
+            "name": ".ARM.attributes",
+            "vma": "0x00000000"
+          },
+          {
+            "bytes": 126,
+            "lma": "0x00000000",
+            "name": ".comment",
+            "vma": "0x00000000"
+          },
+          {
+            "bytes": 8876,
+            "lma": "0x00000000",
+            "name": ".debug_frame",
+            "vma": "0x00000000"
+          }
+        ],
+        "sha256": "a5023168d1c17cdf537881e4d298785568e99bae61574ee6f7ae9e7fe40f2af9"
+      },
+      "compile": {
+        "exitCode": 0,
+        "log": "build.txt",
+        "logSha256": "6c39ab869ae8de181efa3828019b80ecca5df37f2c0b42edfcbec935098c5294"
+      },
+      "configurationSha256": "074cdebd95ae9d572c6f3b55256cb1fdb8c7d57e3e3f137b3f3a3d48fcc4bcb8",
+      "label": "build-b",
+      "profileAfter": {
+        "exitCode": 0,
+        "log": "profile-after.txt",
+        "logSha256": "ada828f42dd239b6d785766c84a1788c57a4409b66a7c032c65a4d66b263e736"
+      }
+    }
+  ],
+  "createdAt": "2026-12-10T08:04:47.155823+00:00",
+  "distributionScope": "private engineering machine build; public binary distribution withheld",
+  "environment": "btt_octopus_pro_f429_mr1",
+  "historicalReference": {
+    "bytes": 221304,
+    "sha256": "f4ab32bd2cb7d0985a07915cf1c4349a3a7fd8546c765265b23eb98b904e5e9d",
+    "status": "historical-reference-only; original image unavailable"
+  },
+  "host": {
+    "machine": "x86_64",
+    "pythonVersion": "3.12.16",
+    "system": "Linux"
+  },
+  "repeatability": {
+    "cleanBuilds": 2,
+    "elfFilesIdentical": false,
+    "hermeticBuildClaimed": false,
+    "independentHostValidated": false,
+    "rawImagesIdentical": true,
+    "separateSourcesAndPackages": true,
+    "elfDifferenceReview": {
+      "changedBytes": 2,
+      "onlyChangedSection": ".strtab",
+      "sectionAllocated": false,
+      "explanation": "Absolute paths to crti.o and crtn.o contain build-a versus build-b. All other ELF section content and section headers are identical. The raw loadable images are byte-identical."
+    }
+  },
+  "schemaVersion": 1,
+  "source": {
+    "commit": "58f47f746ef6f000213f9fdf16abd1b4d58c5023",
+    "fileManifestSha256": "04924a9dda5cef5995bfc173cf8e4d893d7e597bd5c326297dbc9f998584ff14",
+    "files": 771,
+    "firmwareTree": "25263e1fd939ab773f0626f8591a623c5fc611e2",
+    "snapshotSha256": "2bb287b832929848c878e9951240d14f0134ebf036b1ab1f044012295726e764",
+    "fileManifestPath": "2026-12-10-mr1h-source-inputs.json",
+    "fileManifestArtifactSha256": "e5cfbe5d96098867b70db89a8309842ac72e80775b3dd883e2a9c4662955f373",
+    "fileManifestCanonicalEncoding": "SHA-256 of sorted file records serialized as JSON with sorted keys, compact separators, ensure_ascii=true, and no trailing newline",
+    "originalUpstreamDependencies": [
+      {
+        "directory": "grbl",
+        "repository": "https://github.com/grblHAL/core",
+        "revision": "779d41b8d86e3042f13df326d92dd34ae1825e24"
+      },
+      {
+        "directory": "spindle",
+        "repository": "https://github.com/grblHAL/Plugins_spindle",
+        "revision": "c9c8e6db16ef2955b00f2fd523d1f823e88c7392"
+      },
+      {
+        "directory": "eeprom",
+        "repository": "https://github.com/grblHAL/Plugin_EEPROM",
+        "revision": "17f2a977087cd52afd9f7f416b53940fb32de65c"
+      }
+    ]
+  },
+  "status": "uncommissioned-candidate",
+  "toolchain": {
+    "compilerVersion": "arm-none-eabi-gcc (GNU Tools for Arm Embedded Processors 7-2017-q4-major) 7.2.1 20170904 (release) [ARM/embedded-7-branch revision 255204]",
+    "packages": [
+      {
+        "bytes": 16381597,
+        "id": 8020,
+        "kind": "platform",
+        "name": "ststm32",
+        "sha256": "58f7990dd2a96c0f32ba20cea09356161c69818c811be7f836d32cd0916cfad3",
+        "version": "20.1.0"
+      },
+      {
+        "bytes": 113824363,
+        "id": 8207,
+        "kind": "tool",
+        "name": "toolchain-gccarmnoneeabi",
+        "sha256": "26977183521a65bc2be43a81a6dabda0337430e104841078b20efba3fd0fddef",
+        "version": "1.70201.0"
+      },
+      {
+        "bytes": 12597057,
+        "id": 11500,
+        "kind": "tool",
+        "name": "framework-stm32cubef4",
+        "sha256": "2ac42c2d9b6c76d507dee0aa976f69da977f5f68a6d8c8e916cbe8d288b25fb9",
+        "version": "1.26.2"
+      },
+      {
+        "bytes": 148246,
+        "id": 8167,
+        "kind": "tool",
+        "name": "tool-ldscripts-ststm32",
+        "sha256": "db8b044a8bcbdd9c5d4fdc4983bfe0f6dd4cb17a1079aa4241bfe08edc6dd2e0",
+        "version": "0.3.0"
+      },
+      {
+        "bytes": 483365,
+        "id": 8192,
+        "kind": "tool",
+        "name": "tool-scons",
+        "sha256": "289b1abf389b730ab5a1018ed9fc84e22d301e0d16c64548eb9db5bf8ba59d06",
+        "version": "4.40801.0"
+      }
+    ],
+    "platformioCore": "6.1.19"
+  },
+  "validation": [
+    {
+      "exitCode": 0,
+      "log": "source-export.txt",
+      "logSha256": "c63888766a6942e2db7625249e543e7af2fb87bdde78342098d886a7573e992c",
+      "name": "source-export"
+    },
+    {
+      "exitCode": 0,
+      "log": "profile-before.txt",
+      "logSha256": "090cd47aad91557171209db3afc1e504b6a300f9db12fb8728eaf4ec0f81fd2f",
+      "name": "profile-before"
+    },
+    {
+      "exitCode": 0,
+      "log": "macros.txt",
+      "logSha256": "de8ec943c97ca397c74c1c98ec1752c88b647fefb71fb16e1ecb89a33c04e79d",
+      "name": "macros"
+    },
+    {
+      "exitCode": 0,
+      "log": "workflows.txt",
+      "logSha256": "dcd2147edfda2291b456dfb6d9f3021f0fed07760d5a1c8869fc5446f30e28fe",
+      "name": "workflows"
+    },
+    {
+      "exitCode": 0,
+      "log": "alarm-native.txt",
+      "logSha256": "dc8b2362b7c6d315aef989cc4dee41d1b696fec5d9efa02da88e7af070843a71",
+      "name": "alarm-native"
+    },
+    {
+      "name": "release-builder-negative-paths",
+      "log": "builder-tests.txt",
+      "exitCode": 0,
+      "logSha256": "807ceb9cc316a639342aa252051025a0d2eef491777561abf699722e2cff14fa",
+      "testsPassed": 12
+    }
+  ],
+  "candidateId": "octopus-pro-v1.1-f429-mr1-mr1h-2026-12-10",
+  "manifestPurpose": "Build provenance for a distinct private MR1H engineering candidate. This file does not grant physical acceptance.",
+  "buildResultSha256": "aaa14398d1e806c9551599f3cecee3c2b517954bd4a3383ae5b2f3c448c47e40",
+  "artifacts": [
+    {
+      "fileName": "firmware.bin",
+      "bytes": 222320,
+      "sha256": "a5023168d1c17cdf537881e4d298785568e99bae61574ee6f7ae9e7fe40f2af9"
+    },
+    {
+      "fileName": "firmware.elf",
+      "bytes": 382840,
+      "sha256": "c07b645f99ca78b05f74eba47503fb223b90fd7371e7c1b5e0e5b31f28136ab2"
+    },
+    {
+      "fileName": "firmware.map",
+      "bytes": 990968,
+      "sha256": "81c6069eec571cc94845c90e67a07ac9b049bb2ce45938ac5e641ebe08dfc166"
+    },
+    {
+      "fileName": "source-snapshot.tar",
+      "bytes": 28190720,
+      "sha256": "2bb287b832929848c878e9951240d14f0134ebf036b1ab1f044012295726e764"
+    },
+    {
+      "fileName": "source-inputs.json",
+      "bytes": 137864,
+      "sha256": "e5cfbe5d96098867b70db89a8309842ac72e80775b3dd883e2a9c4662955f373"
+    },
+    {
+      "fileName": "build-result.json",
+      "bytes": 12871,
+      "sha256": "aaa14398d1e806c9551599f3cecee3c2b517954bd4a3383ae5b2f3c448c47e40"
+    },
+    {
+      "fileName": "builder-tests.txt",
+      "bytes": 111,
+      "sha256": "807ceb9cc316a639342aa252051025a0d2eef491777561abf699722e2cff14fa"
+    }
+  ],
+  "previousCandidate": {
+    "candidateId": "octopus-pro-v1.1-f429-mr1-mr1f-2026-12-10",
+    "manifestPath": "2026-12-10-mr1f-candidate.json",
+    "manifestSha256": "2a87e32f7ddd630d40b072ae7b168a7dd07a074127c1b592e131a6cd80681eb5",
+    "bytes": 221864,
+    "sha256": "d7960ef8e277e254b89c14d3cb066f6fc53dccc2b0c211dd13ceb18560b1c5d1",
+    "status": "Previous MR1F-only private candidate; preserved unchanged as historical provenance."
+  },
+  "diagnostics": {
+    "alarm": {
+      "version": 1,
+      "statusField": "MR1F:1,<mask>",
+      "query": "$MR1F",
+      "rawHighBits": [
+        "X PG12",
+        "Y-left PG13",
+        "Z PG14",
+        "Y-right PG15"
+      ]
+    },
+    "home": {
+      "version": 1,
+      "statusField": "MR1H:1,<mask>",
+      "query": "$MR1H",
+      "rawHighBits": [
+        "X PG6",
+        "Y-left PG9",
+        "Z PG10",
+        "Y-right PG11"
+      ],
+      "sourceDocumentation": "grblHAL-STM32F4/mr1/HOME_DIAGNOSTICS.md"
+    },
+    "scope": "Instantaneous read-only electrical samples before software inversion. No GPIO configuration, limit/homing behavior, interrupt, motion, or stop authority changed. No latching, polarity, installed-wiring or commissioning inference."
+  },
+  "commissioningLimitations": [
+    "No controller was connected, flashed, energized or physically tested.",
+    "MR1H reports instantaneous raw PG6/PG9/PG10/PG11 levels independently. HIGH/LOW does not identify trigger polarity, installed switches or accepted home wiring; short transitions can be missed.",
+    "MR1F retains instantaneous raw PG12-PG15 levels without individual fault latching or stop authority. PB1 remains the separate aggregate stop path.",
+    "Existing status suppression during homing is unchanged. A missing or stale report is unknown and does not authorize movement.",
+    "No step calibration, endstop polarity, homing travel, spindle direction or safety chain is physically accepted by this build record.",
+    "Known firmware issues remain described in FIRMWARE-KNOWN-ISSUES.md; compiler and motion policy were not changed.",
+    "The servo-axis-lab image was not built or authorized for use; its alarm/home module mappings and compile-time variants were included in host tests.",
+    "Public linked-binary distribution remains withheld under SOURCE-PROVENANCE.md. Private machine artifacts retain the corresponding source and component notices."
+  ],
+  "validationSummary": {
+    "sourceExportFilesVerified": 767,
+    "capturedSourceFiles": 771,
+    "startupSettingsCrossChecked": 66,
+    "uniqueGpioAssignments": 31,
+    "phaseZeroMacrosAudited": 3,
+    "macroPolicyTestsPassed": 6,
+    "nativeAlarmVariants": [
+      "production",
+      "servo-axis-lab",
+      "disabled"
+    ],
+    "nativeHomeVariants": [
+      "production-enabled",
+      "production-home-disabled",
+      "production-alarm-disabled",
+      "production-both-disabled",
+      "servo-axis-lab-enabled",
+      "servo-axis-lab-home-disabled",
+      "servo-axis-lab-alarm-disabled",
+      "servo-axis-lab-both-disabled"
+    ],
+    "nativeHomeProcessRuns": 32,
+    "rawHomeMasksPerEnabledVariant": 16,
+    "independentAlarmHomeCombinations": 256,
+    "callbackChainingChecked": true,
+    "bothCallbackRegistrationOrdersChecked": true,
+    "disabledModulesRegisterOrRead": false,
+    "binaryVectorsAndElfRoundtripCheckedInBothBuilds": true,
+    "homeAndAlarmProtocolMarkersCheckedInBothBuilds": true,
+    "compilerWarnings": 0,
+    "knownBuildNotice": "PlatformIO ignores the existing broken FatFs library manifest. FatFs is not part of the seven-library production dependency graph."
+  }
+}

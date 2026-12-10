@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compile and run the real MR1 diagnostic module against mocked GPIO/streams.
+"""Compile and run the real MR1 alarm/home modules against mocked GPIO/streams.
 
 Requires a host C compiler. Example: python tools/test_mr1_alarm.py --cc "zig cc"
 No serial ports or controller hardware are opened.
@@ -11,6 +11,7 @@ import os
 from pathlib import Path
 import shlex
 import subprocess
+import sys
 import tempfile
 
 
@@ -35,6 +36,10 @@ def main() -> int:
             if variant != "disabled":
                 subprocess.run([str(executable), "chain-existing-callbacks"], check=True)
             print(f"PASS: {variant}", flush=True)
+    # Preserve this established CI/release-builder entry point while covering
+    # the home extension and coexistence of both independently disabled modules.
+    subprocess.run([sys.executable, str(Path(__file__).with_name("test_mr1_home.py")),
+                    "--cc", args.cc], check=True)
     return 0
 
 

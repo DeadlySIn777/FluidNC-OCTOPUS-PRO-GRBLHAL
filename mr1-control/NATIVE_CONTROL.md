@@ -7,7 +7,7 @@ grblHAL. The older simulator and read-only telemetry service are separate tools.
 ## Run
 
 Use `START-MR1-NATIVE.cmd` in the portable package. It starts a local service and
-opens `http://127.0.0.1:5174/?native=1`. No serial port opens automatically.
+opens `http://127.0.0.1:5174/start.html?native=1`. No serial port opens automatically.
 From source, install locked dependencies, run `npm run build`, then
 `npm run controller` and open the same URL.
 
@@ -16,10 +16,21 @@ metadata against the pinned candidate. Qualification checks the files again.
 The state response labels this `bundled-file-only`; it does not establish what
 is flashed on a controller or grant physical motion permission.
 
-The native page shows unknown machine coordinates and inputs until live reports
-arrive. The bundled 3D demonstration is explicitly a program preview. The status
+The default page is the compact Wire → Setup / tune → Cut flow; see
+[START-HERE.md](START-HERE.md). It shows unknown work coordinates and inputs until
+fresh, verified live reports arrive. The advanced workspace remains at
+`/index.html?native=1`; its bundled 3D demonstration is a program preview. The status
 link connects only to this native service; it cannot pick up the simulator on
 port 8787.
+
+## Optional local AI
+
+The simple page asks an installed Ollama model only after an explicit question.
+The service uses the fixed `127.0.0.1:11434` endpoint, accepts installed local
+GGUF models, and rejects cloud model metadata. It does not download models or
+use API keys. Only a bounded status summary is sent; stale readings are unknown.
+It cannot send controller commands, change settings or qualify commissioning.
+Normal operation needs no AI model or credits.
 
 ## Implemented native command path
 
@@ -125,9 +136,10 @@ released cabinet schematic, connector-face drawing or power-on approval.
 The native panel's **Read-only wiring diagnostics** shows fresh logical inputs
 only after confirming metric reporting and the full status mask. Missing,
 disconnected or stale reports remain UNKNOWN. INACTIVE does not prove electrical
-health. The stream combines the Y limit indication, reports only the selected
-probe, and has no individual PG12–PG15 drive states because the current firmware
-does not read those pins.
+health. The stream combines the Y limit indication and reports only the selected
+probe. The December 10 candidate reports raw PG12–PG15 drive inputs through
+MR1F version 1. Older firmware and missing reports remain UNKNOWN; the bundled
+file's identity does not establish which image is flashed on the board.
 
 While disarmed and stationary, the operator can label and export displayed
 reports. The panel issues no controller commands. Its observations are logical
@@ -168,6 +180,29 @@ transcript hash still seals each capture. Neither is a unique MCU attestation.
 These paths have byte-level protocol and fault tests. They still require bench
 verification with the actual F429 and wiring before this becomes a cutting release.
 
+## Measured axis scale correction
+
+The simple Setup screen can calculate a candidate without writing. An explicit
+review reads the complete controller configuration and creates a five-minute
+server-owned proposal for exactly one of `$100`, `$101` or `$102`. Both measured
+and commanded travel must be 0.1–20 mm, with a correction within 5% of the current
+and immutable original scale. The operation requires a stopped, disarmed,
+fully unhomed controller, clear inputs, outputs off, no commissioning session
+or temporary-profile debt, and a live owning browser lease.
+
+Apply saves the original settings and a pending transaction durably before the
+single scale write. A full fresh readback must match every non-scale setting
+and the reviewed controller identity. Only then is the local per-machine scale
+profile committed. Existing configuration-bound evidence and qualification are
+invalidated; homing and measurement must be repeated. Startup loads expected
+values only and never sends settings.
+
+An uncertain write or interrupted commit retains recovery debt across restarts.
+The explicit restore route accepts only the saved/reviewed scale and unchanged
+remaining configuration before returning to the backed-up setting. A missing or
+corrupt backup blocks operation. A model-only board identity requires explicit
+same-machine confirmation on each connection; a COM name is not a unique unit ID.
+
 Loss of authority requests hold then controller reset to stop outputs, invalidates
 position/preflight and requires re-homing. Manual feed hold remains resumable.
 Host-side stop is best effort. A crashed PC cannot transmit a stop, and a USB
@@ -184,9 +219,10 @@ terminals are unconnected. Reserved enable circuitry needs separate verification
 
 The drive closes its motor encoder loop locally. Controller-reported coordinates
 are not independently measured motor or table position. PB1 is the aggregate
-motor-fault stop input and the only drive-fault stop. PG12–PG15 are wired for a
-future firmware candidate only: the current firmware does not read them, so there
-is no per-axis fault indication. The app
+motor-fault stop input and the only drive-fault stop. The December 10 private
+firmware candidate samples PG12–PG15 for per-drive raw diagnostics; these are
+neither independent latched faults nor per-axis stop authority. Their physical
+wiring and polarity still need verification. The app
 does not invent encoder telemetry or infer a healthy axis from a preview.
 
 Vendor reference: https://www.omc-stepperonline.com/download/CL57T-V41_user_manual.pdf
