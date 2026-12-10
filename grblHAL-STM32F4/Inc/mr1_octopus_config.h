@@ -55,6 +55,12 @@
 #define MR1_ALARM_DIAGNOSTICS_ENABLE           1
 #endif
 
+/* Independent raw STOP0..3 snapshots for wiring checks. This changes no limit
+ * inversion, homing, IRQ, or motion behavior. Override to 0 to omit them. */
+#ifndef MR1_HOME_DIAGNOSTICS_ENABLE
+#define MR1_HOME_DIAGNOSTICS_ENABLE            1
+#endif
+
 /* Stock MR-1 servo: isolated enable relay plus isolated 0-5 V command. */
 #define SPINDLE0_ENABLE                       12 /* SPINDLE_PWM0_NODIR */
 #define N_SPINDLE                             1

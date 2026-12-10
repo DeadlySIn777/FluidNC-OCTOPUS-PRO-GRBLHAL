@@ -146,6 +146,12 @@ def audit() -> list[str]:
             "MR-1 production command exclusions are not enabled")
     require("#if !defined(MR1_PRODUCTION_PROFILE)" in driver_source,
             "driver diagnostic commands are not gated for the production profile")
+    require(parse_number(config.get("MR1_HOME_DIAGNOSTICS_ENABLE", "0")) == 1.0,
+            "the canonical MR1 profile must include independent raw home diagnostics")
+    require("#if defined(BOARD_BTT_OCTOPUS_PRO_MR1) && MR1_HOME_DIAGNOSTICS_ENABLE" in driver_source
+            and "mr1_home_diagnostics_init();" in driver_source,
+            "MR1 raw home diagnostics are not initialized under their compile-time gate")
+    notes.append("MR1H v1 exposes four raw home levels; no homing, inversion or motion policy changed")
     require("board_build.ldscript = STM32F429ZGTX_BL32K_I2C_FLASH.ld" in mr1_environment,
             "MR-1 target is not using its 32 KiB bootloader linker script")
     require("-D HAS_BOOTLOADER" in mr1_environment and "-D VECT_TAB_OFFSET=0x8000" in mr1_environment,
@@ -812,6 +818,9 @@ def audit() -> list[str]:
                     f"production firmware contains forbidden command marker {marker!r}")
         require(b"MR1 SERVO AXIS LAB" not in image,
                 "production firmware contains the servo-axis lab identity marker")
+        for marker in (b"|MR1F:1,", b"[MR1F:1,", b"|MR1H:1,", b"[MR1H:1,"):
+            require(marker in image, f"current production diagnostic marker is missing: {marker!r}")
+        notes.append("compiled image contains MR1F v1 alarm and MR1H v1 independent home diagnostics")
         notes.append("production image excludes $TST, $ODOMETERS, and runtime bootloader-entry commands")
         notes.append(
             f"compiled image: {len(image)} bytes; SP 0x{initial_sp:08X}; reset 0x{reset_vector:08X}"
