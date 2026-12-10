@@ -112,7 +112,7 @@ The browser never talks to the serial port. The native service is the only machi
 
 The software is built to **fail closed**: missing evidence never turns into permission.
 
-- **Pinned firmware.** The service refuses to start unless the exact December 10 private engineering image is present: 221,864 bytes, SHA-256 `D7960EF8…1C5D1`. Its [release record](grblHAL-STM32F4/mr1/releases/2026-12-10-mr1f-candidate.json) records two identical clean raw builds. There is no bypass flag or inferred on-device flash acceptance.
+- **Pinned firmware.** The service refuses to start unless the exact December 10 private engineering image is present: 222,320 bytes, SHA-256 `A5023168…F2AF9`. Its [release record](grblHAL-STM32F4/mr1/releases/2026-12-10-mr1h-candidate.json) records two identical clean raw builds. There is no bypass flag or inferred on-device flash acceptance.
 - **Read-only preflight.** Board identity and all 66 pinned `$` settings are read and compared before anything can arm. A mismatch blocks.
 - **One owner, short lease.**
   - A 4 s browser lease is renewed by a dedicated worker, so hidden tabs aren't throttled into a stop.
@@ -162,7 +162,7 @@ npm run dev          # then open http://127.0.0.1:5173/start.html?native=1
 npm run controller   # then open http://127.0.0.1:5174/start.html?native=1
 ```
 
-`START-MR1-SOURCE.cmd` checks the installation, starts the local service in the background and opens the simple Wire → Setup / tune → Cut page. Follow [START-HERE.md](mr1-control/START-HERE.md). No COM port opens automatically. Choosing a port and commissioning are explicit operator steps. The original workspace is available through the Advanced workspace link.
+`START-MR1-SOURCE.cmd` checks the installation, starts the local service in the background and opens the simple Wire → Setup / tune → Cut page. Follow [START-HERE.md](mr1-control/START-HERE.md). No COM port opens automatically. Choosing a port and commissioning are explicit operator steps. The original workspace is available through the Advanced workspace link. The guided view includes separate raw MR1H input levels, operator-labelled observations, a task-by-task setup view, measured scale correction, and XY/XZ/YZ/isometric program review. A local diagnostic report can identify an old background service without starting a second copy.
 
 ## Wiring guide
 

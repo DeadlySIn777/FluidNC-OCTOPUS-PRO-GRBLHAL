@@ -94,7 +94,7 @@ export function mountFirstRunEvidence({ root, getSnapshot, onLoad, onChange = ()
   function selectCheck(id) {
     const check = checkById(id);
     if (!check) return false;
-    selectedId = id; select.value = id; hashEpoch++; hashing = false; artifact = null;
+    selectedId = id; select.value = id; hashEpoch++; hashing = false; artifact = null; message('');
     const saved = current().commissioning.records[id];
     $('[data-evidence-criterion]').textContent = check.criterion;
     $('[data-evidence-requirements]').textContent = `${check.method}. ${check.requiresInstrument ? 'Instrument model and ID required. ' : ''}${check.bindController ? 'Current physical controller check required. ' : ''}${check.bindFirmware ? 'Verified firmware artifact required.' : ''}`;
@@ -166,23 +166,36 @@ export function mountFirstRunEvidence({ root, getSnapshot, onLoad, onChange = ()
   select.onchange = () => selectCheck(select.value);
   $('[data-evidence-form]').onsubmit = event => { event.preventDefault(); void saveCheck(false); };
   $('[data-evidence-save-load]').onclick = () => void saveCheck(true);
-  $('[data-evidence-artifact]').onchange = async () => {
-    const file = $('[data-evidence-artifact]').files[0], epoch = ++hashEpoch;
+  async function useArtifact(file, { checkId, notes, resetSelection = true } = {}) {
+    if (pending) throw new Error('Wait for the current evidence operation before attaching a file.');
+    if (checkId && !selectCheck(checkId)) throw new Error('Choose an existing commissioning check.');
+    const epoch = ++hashEpoch;
     artifact = null; hashing = Boolean(file); render();
-    if (!file) { $('[data-evidence-hash]').textContent = 'No evidence file selected.'; return; }
+    // Attaching data never decides its result or evidence source.
+    if (resetSelection) {
+      $('[data-evidence-result]').value = '';
+      $('[data-evidence-source]').value = '';
+    }
+    if (typeof notes === 'string') $('[data-evidence-notes]').value = notes;
+    if (!file) { $('[data-evidence-hash]').textContent = 'No evidence file selected.'; return false; }
     $('[data-evidence-hash]').textContent = 'Calculating the selected file’s SHA-256…';
     try {
       const result = await hashFirstRunEvidenceArtifact(file);
-      if (epoch !== hashEpoch) return;
+      if (epoch !== hashEpoch) throw new Error('The selected check or evidence file changed. Attach the log again.');
       artifact = result;
       $('[data-evidence-hash]').textContent = `${result.name} · ${result.bytes} bytes · SHA-256 ${result.sha256}`;
+      return { attached:true, artifact:result };
     } catch (error) {
       if (epoch === hashEpoch) {
         $('[data-evidence-hash]').textContent = 'No evidence file accepted. Choose the file again after resolving the error.';
         message(error.message);
       }
+      throw error;
     }
     finally { if (epoch === hashEpoch) { hashing = false; render(); } }
+  }
+  $('[data-evidence-artifact]').onchange = () => {
+    void useArtifact($('[data-evidence-artifact]').files[0], { resetSelection:false }).catch(() => {});
   };
   $('[data-evidence-load]').onclick = async () => {
     if (pending) return; pending = true; render();
@@ -218,5 +231,5 @@ export function mountFirstRunEvidence({ root, getSnapshot, onLoad, onChange = ()
     finally { pending = false; $('[data-evidence-import]').value = ''; render(); }
   };
   selectCheck(selectedId);
-  return { render, selectCheck };
+  return { render, selectCheck, useArtifact };
 }

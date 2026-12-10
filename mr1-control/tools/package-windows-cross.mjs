@@ -319,8 +319,10 @@ print(json.dumps({'verifiedSourceFiles': len(seen), 'componentNoticesPreserved':
   const files = [
     ...['source-snapshot.tar', 'source-inputs.json', 'build-result.json', 'firmware.elf', 'firmware.map', 'builder-tests.txt']
       .map(name => ({ path: join(build, name), archive: name })),
-    ...['tools/build-mr1-release.py', 'tools/test_build_mr1_release.py', 'grblHAL-STM32F4/mr1/releases/README.md', provenance.manifestPath, sourceInputsRecord]
-      .map(name => ({ path: join(repository, name), archive: name })),
+    ...new Set(['tools/build-mr1-release.py', 'tools/test_build_mr1_release.py', 'grblHAL-STM32F4/mr1/releases/README.md',
+      'grblHAL-STM32F4/mr1/releases/2026-12-10-mr1f-candidate.json', 'grblHAL-STM32F4/mr1/releases/2026-12-10-mr1f-source-inputs.json',
+      'grblHAL-STM32F4/mr1/releases/2026-12-10-mr1f-rebuild.md', 'grblHAL-STM32F4/mr1/BUILD_REPORT.md', provenance.manifestPath, sourceInputsRecord])
+      .values().map(name => ({ path: join(repository, name), archive: name })),
     { path: join(appRoot, 'THIRD-PARTY-NOTICES.md'), archive: 'THIRD-PARTY-NOTICES.md' },
     { path: join(repository, 'LICENSE'), archive: 'APPLICATION-LICENSE' },
   ];
@@ -369,11 +371,11 @@ export async function packageWindowsCross({ destination, inputs, firmwareBuild, 
     try { await stat(`${output}.zip`); throw new Error('Archive already exists; choose a new output directory.'); } catch (error) { if (error.code !== 'ENOENT') throw error; }
     await mkdir(output);
     for (const name of ['dist', 'src', 'service', 'post-processors']) await cp(join(app, name), join(output, name), { recursive: true });
-    for (const name of ['package.json', 'package-lock.json', 'START-HERE.md', 'NATIVE_CONTROL.md', 'THIRD-PARTY-NOTICES.md']) await cp(join(app, name), join(output, name));
+    for (const name of ['package.json', 'package-lock.json', 'START-HERE.md', 'START-HERE.html', 'NATIVE_CONTROL.md', 'THIRD-PARTY-NOTICES.md']) await cp(join(app, name), join(output, name));
     await cp(join(app, '../LICENSE'), join(output, 'LICENSE'));
-    for (const name of ['START-MR1-NATIVE.cmd', 'START-MR1-NATIVE.ps1']) await cp(join(app, 'portable', name), join(output, name));
+    for (const name of ['START-MR1-NATIVE.cmd', 'START-MR1-NATIVE.ps1', 'DIAGNOSE-MR1.cmd']) await cp(join(app, 'portable', name), join(output, name));
     await mkdir(join(output, 'tools'));
-    for (const name of ['check-installation.mjs', 'path-containment.mjs']) await cp(join(app, 'tools', name), join(output, 'tools', name));
+    for (const name of ['check-installation.mjs', 'path-containment.mjs', 'installation-identity.mjs', 'startup-diagnostics.mjs']) await cp(join(app, 'tools', name), join(output, 'tools', name));
     const nodePE = await extractRuntime(resolve(inputs), join(output, 'runtime'), shasums);
     // Parent packages are extracted before their nested locked dependencies.
     for (const entry of [...entries].sort((a, b) => a.path.split('/').length - b.path.split('/').length)) {
@@ -396,6 +398,9 @@ export async function packageWindowsCross({ destination, inputs, firmwareBuild, 
     await writeFile(join(output, 'WINDOWS-PACKAGE-NOTES.txt'), [
       'MR1 private Windows x64 package', '',
       'Open START-MR1-NATIVE.cmd. The official Node.js runtime and locked serial dependencies are included.',
+      'Open START-HERE.html for the printable wiring and setup guide, or DIAGNOSE-MR1.cmd for startup help.',
+      'If startup needs attention, its local recovery page explains the failed check. DIAGNOSE-MR1.cmd writes a fresh HTML/JSON report without starting or connecting a controller service.',
+      'Saved machine profiles and recovery records remain in %LOCALAPPDATA%\\MR1-Control\\journal\\native across package updates. Close the current local service, extract the new ZIP into a new folder, then open its launcher. Do not delete old profiles to clear a firmware compatibility check.',
       'This package was assembled and inspected on the recorded build host. Windows execution has not been tested.',
       'The launcher checks the actual Windows runtime, native binding, UI and exact firmware before opening the local app.',
       'Firmware file verification does not verify the board flash, wiring, commissioning or permission to machine.',

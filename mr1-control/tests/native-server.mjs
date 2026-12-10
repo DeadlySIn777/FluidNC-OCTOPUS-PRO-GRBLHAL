@@ -136,8 +136,18 @@ test('STOP cancels calibration during durable backup and leaves explicit recover
 });
 
 test('native HTTP service is offline and read-only at startup', async t => {
-  const { request, port } = await setup(t);
+  let enumerations = 0;
+  const { request, port } = await setup(t, {listPorts:async()=>{enumerations++;return [{path:'COM7'}];}});
+  const info = (await request('/api/startup')).body;
+  assert.equal(info.protocol,'mr1-native-startup-v1');
+  assert.equal(info.processId,process.pid);
+  assert.equal(info.installationIdentity.schema,'mr1-installation-identity-v1');
+  assert.match(info.installationIdentity.sha256,/^[a-f0-9]{64}$/);
+  assert.equal(typeof info.dataDirectory,'string');
+  assert.deepEqual((await request('/api/startup')).body,info);
+  assert.equal((await request('/api/startup',undefined,{headers:{Origin:'https://untrusted.example'}})).status,403);
   const state = (await request('/api/state')).body;
+  assert.equal(state.connectionId,null);assert.equal(enumerations,0);
   assert.equal(state.connected, false); assert.equal(state.armed, false); assert.deepEqual(port.writes, []);
   assert.equal((await request('/health')).body.mode, 'serial');
   assert.equal((await request('/api/ports')).body[0].path, 'COM7');

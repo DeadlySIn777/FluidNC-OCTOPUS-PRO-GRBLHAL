@@ -1,10 +1,11 @@
-import { readFile, realpath, stat } from 'node:fs/promises';
+import { realpath, stat } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { verifyNativeFirmware } from '../service/native-firmware.mjs';
 import { OCTOPUS_FIRMWARE_CANDIDATE as candidate } from '../src/wiring-installation.js';
 import { isOutsideDirectory } from './path-containment.mjs';
+import { builtUiFiles } from './installation-identity.mjs';
 
 const APP_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 export const START_URL = 'http://127.0.0.1:5174/start.html?native=1';
@@ -30,33 +31,6 @@ export function assertWindowsPackageRuntime({ platform = process.platform, nodeV
 async function requireFile(path) {
   const info = await stat(path);
   if (!info.isFile() || info.size === 0) throw new Error(`Missing or empty file: ${path}`);
-}
-
-// Check the built entry points and the local scripts/styles they load. This is
-// read-only: no server, browser, serial enumeration, port construction or motion.
-async function checkBuiltUi(webRoot) {
-  for (const entry of ['start.html', 'index.html']) {
-    const page = join(webRoot, entry);
-    await requireFile(page);
-    const html = await readFile(page, 'utf8');
-    let modules = 0;
-    for (const tag of html.matchAll(/<(script|link)\b[^>]*>/gi)) {
-      const attributes = Object.fromEntries([...tag[0].matchAll(/([\w-]+)\s*=\s*(["'])(.*?)\2/g)].map(match => [match[1].toLowerCase(), match[3]]));
-      const script = tag[1].toLowerCase() === 'script';
-      const module = script && attributes.type?.toLowerCase() === 'module';
-      if (module) {
-        if (!attributes.src) throw new Error(`${entry} is missing its built application module file. Run npm run build.`);
-        modules++;
-      }
-      const asset = script ? attributes.src : /^(stylesheet|modulepreload)$/i.test(attributes.rel ?? '') ? attributes.href : null;
-      if (!asset) continue;
-      if (/^(?:[a-z][a-z\d+.-]*:|\/\/)/i.test(asset)) throw new Error(`${entry} references a nonlocal asset: ${asset}`);
-      const assetPath = resolve(webRoot, `.${new URL(asset, `http://mr1.local/${entry}`).pathname}`);
-      if (isOutsideDirectory(webRoot, assetPath)) throw new Error(`${entry} references a file outside dist.`);
-      await requireFile(assetPath);
-    }
-    if (modules === 0) throw new Error(`${entry} is missing its built application module. Run npm run build.`);
-  }
 }
 
 /** Installation evidence only. Never grants commissioning or motion permission. */
@@ -90,7 +64,7 @@ export async function checkInstallation({ appRoot = APP_ROOT, nodeVersion = proc
     add('dependencies', 'Native dependencies', false, error.message, [mode === 'package' ? REEXTRACT : 'In mr1-control, using Node.js 24, run: npm ci']);
   }
   try {
-    await checkBuiltUi(join(root, 'dist'));
+    await builtUiFiles(join(root, 'dist'));
     add('build', 'Built Wire / Setup / Cut screen', true, 'dist/start.html, the full console, and their referenced scripts/styles are present.');
   } catch (error) {
     add('build', 'Built Wire / Setup / Cut screen', false, error.message, [mode === 'package' ? REEXTRACT : 'In mr1-control, run: npm run build']);

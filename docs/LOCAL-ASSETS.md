@@ -27,7 +27,7 @@ File verification is not on-device flash verification or permission to machine.
 
 | ID | Purpose | Required for native startup? |
 | --- | --- | --- |
-| `firmware` | Private uncommissioned F429 MR1F candidate, 221,864 bytes; SHA-256 `D7960EF8E277E254B89C14D3CB066F6FC53DCCC2B0C211DD13CEB18560B1C5D1` | Yes |
+| `firmware` | Private uncommissioned F429 MR1H candidate, 222,320 bytes; SHA-256 `A5023168D1C17CDF537881E4D298785568E99BAE61574EE6F7AE9E7FE40F2AF9` | Yes |
 | `mr1-model` | Manufacturer machine CAD reference | No |
 | `fixture-model` | Existing custom fixture CAD reference | No |
 | `vise-model` | SMW vise CAD reference | No |
@@ -35,13 +35,15 @@ File verification is not on-device flash verification or permission to machine.
 | `board-pinout` | Offline BIGTREETECH board reference | No |
 | `usb-power-image` | Offline BIGTREETECH USB-power reference | No |
 
-The current candidate is `octopus-pro-v1.1-f429-mr1-mr1f-2026-12-10`.
-Its [build provenance](../grblHAL-STM32F4/mr1/releases/2026-12-10-mr1f-candidate.json)
+The current candidate is `octopus-pro-v1.1-f429-mr1-mr1h-2026-12-10`.
+Its [build provenance](../grblHAL-STM32F4/mr1/releases/2026-12-10-mr1h-candidate.json)
 records two separate clean builds with identical raw images, exact source and
-package hashes, and successful source/profile/alarm/workflow checks. The private
+package hashes, and successful source/profile/alarm/home/workflow checks. The private
 portable package carries `firmware-source.zip` with the corresponding source,
-records and notices. The 221,304-byte August image in the historical build report
-is a different candidate and does not satisfy the current import gate.
+records and notices. MR1H exposes X, Y-left, Z and Y-right raw home inputs
+independently for wiring checks, without changing homing or motion behavior.
+The previous 221,864-byte MR1F candidate and the 221,304-byte August image
+remain historical records; neither satisfies the current import gate.
 
 For a repeat build, use [`tools/build-mr1-release.py`](../tools/build-mr1-release.py)
 with its recorded Linux x86-64 toolchain, PlatformIO 6.1.19 and verified package

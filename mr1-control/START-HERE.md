@@ -8,11 +8,13 @@ This is the simple starting screen for the existing Langmuir MR-1 retrofit: Octo
 - Extracted native package: run `START-MR1-NATIVE.cmd`.
 - Local address: http://127.0.0.1:5174/start.html?native=1.
 
-Extract the whole portable ZIP to a folder on the Windows machine PC, then double-click `START-MR1-NATIVE.cmd`. The portable package includes its own Windows Node runtime and serial driver binding; a separate Node/npm installation is unnecessary. Keep the folder together rather than running the launcher from inside the ZIP.
+Open `START-HERE.html` for a printable bench guide. Extract the whole portable ZIP to a new folder on the Windows machine PC, then double-click `START-MR1-NATIVE.cmd`. The portable package includes its own Windows Node runtime and serial driver binding; a separate Node/npm installation is unnecessary. Keep the folder together rather than running the launcher from inside the ZIP.
 
-The launcher checks the installation, starts the local controller service in the background and opens the screen. Choose the controller port explicitly; it does not connect or move on startup. To stop the service, disconnect the controller, then use Close local service under Commissioning & recovery. Closing the browser page does not shut down the background service.
+The launcher checks the installation, starts the local controller service in the background and opens the screen. Choose the controller port explicitly; it does not connect or move on startup. To stop the service, disconnect the controller, then use Close local service under **Set up / tune → Test controls, recovery & saved records** (previously Commissioning & recovery). Closing the browser page does not shut down the background service.
 
-The December 10 candidate was built twice from the same firmware source with identical raw images. It is a private, uncommissioned machine build. The Windows runtime and serial binding were checked as real x64 Windows binaries. Actual Windows startup and physical board operation still need verification on the machine PC; a software test result is not physical commissioning.
+If you are updating, first export any saved evidence in the old app, disarm, disconnect and close the old service. Keep the same Windows account, browser profile and local address. Machine calibrations and recovery records are in `%LOCALAPPDATA%\MR1-Control\journal\native` outside the extracted folder. Never clear those files to dismiss a pending restoration. If launch fails, run `DIAGNOSE-MR1.cmd` to open a local report; it checks this installation without starting the service or opening a COM port.
+
+The December 10 MR1H candidate (222,320 bytes, SHA-256 `A5023168D1C17CDF537881E4D298785568E99BAE61574EE6F7AE9E7FE40F2AF9`) was built twice from the same firmware source with identical raw images. It is a private, uncommissioned machine build. The Windows runtime and serial binding were checked as real x64 Windows binaries. Actual Windows startup and physical board operation still need verification on the machine PC; a software test result is not physical commissioning.
 
 For a fresh source checkout, use Node.js 24 and install/build from `mr1-control`:
 
@@ -44,11 +46,22 @@ Follow the existing guide for the power domains, driver interface and physical s
 
 The Wire tab also provides the exact bundled firmware and its board-only flash instructions. The file is in `dist/firmware/octopus-pro-v1.1-f429-mr1/firmware.bin`. Disconnect the machine power and external loads as described in that README before preparing a board-only flash. The current candidate remains physically unverified until its installed firmware and readback are checked on this board.
 
+### Check what actually changed
+
+With motion and spindle power isolated, Z supported and the controller powered per the board guide, choose **Refresh ports → select the Octopus → Connect read-only**. The Wire tab shows X, Y-left, Z and Y-right separately. With older firmware or stale data, the levels stay UNKNOWN.
+
+1. Release all switches. Wait for the live readings to settle. Choose **All home switches released → Capture these levels**.
+2. Hold only the X switch, wait for an updated reading, select **X home switch held** and capture. Release it and repeat individually for Y-left, Z and Y-right.
+3. Read the comparison. A single wrong connector suggests a swap; multiple changing channels suggest a shared circuit or cross-connection. No change requires tracing the switch, signal and return. HIGH/LOW are electrical levels, independent of limit inversion. After a reconnection or an inconsistent result, start with a new released capture.
+4. **Download input log** to retain the actual file. **Attach log to setup check** opens the matching harness check and calculates the file hash. Neither button marks the check passed.
+
 ## 2. Set up and measure
 
 Connect the controller and review the identity/settings result. The Next step card reads the native service’s current state and evidence. Selecting a tab or ticking a preparation box does not pass a check.
 
-Use Setup evidence to record one actual check:
+Choose a task at left: Power & identity, Motor response, Home & square, Travel & calibration, Probe & setter, Spindle & coolant, or Work zero & air run. The task list separates the checks needed before a controlled trial from the remaining production checks. Open the test requirements to see the live stage criteria. Opening controls does not start a test.
+
+To record an actual check:
 
 1. Choose the check and read its criterion.
 2. Explicitly choose the actual PASS or FAIL result and evidence source.
@@ -56,7 +69,7 @@ Use Setup evidence to record one actual check:
 4. Select the original photo, measurement log or document. Its SHA-256 is calculated locally; keep the original file.
 5. Use Save and load evidence while the checked controller is stopped and disarmed. Save check locally also works when the controller is unavailable or a test session is still open.
 
-Existing advanced-workspace bundles can be imported. Export your saved bundle for backup; it contains records and artifact hashes, not the original photo/log contents. Loading evidence asks the native service to evaluate it. It does not begin a stage or start motion.
+Use Find next unsaved check to move on without reopening the list. A locally saved result remains separate from native acceptance. Existing advanced-workspace bundles can be imported. Export your saved bundle for backup; it contains records and artifact hashes, not the original photo/log contents. Loading evidence asks the native service to evaluate it. It does not begin a stage or start motion.
 
 Use the existing reviewed stages for uncoupled motor checks, coupled homing, measured travel, probe/setter and spindle qualification. Each stage has its own permitted commands. End the test stage, record its actual result, then load the updated evidence. After an uncoupled session, restore the temporary homing profile using the existing recovery control before coupled work.
 
@@ -82,7 +95,9 @@ An interrupted write blocks operation until Restore and verify original scale su
 
 Load and preview the exact spindle-off air-run program, then use its reviewed commissioning stage. After its result is recorded, proceed to a controlled cutting trial with the checked tool, work zero, workholding and clearances.
 
-The simple toolpath view is an XY projection. Inspect Z moves and the full program as part of the review. The preview cannot verify the physical stock or clamps. Use the existing Machine Control buttons for the explicit start, hold, resume and stop.
+In Cut, check the spindle-off air-run option **before** loading the air-run file. For the later cutting trial, clear that option and load the correct cutting source. Changing the mode cancels the earlier review. Prepare a new file while disarmed. Inspect XY, XZ, YZ and isometric views, XYZ ranges, Z travel, and source lines. Machine-coordinate moves and skipped repositions are listed separately; the drawing cannot verify stock or clamp clearance. Review the exact source, work zero, tool and fixtures. If a work offset, tool, file or connection changes, review again.
+
+Use **Set up / tune → Test controls, recovery & saved records** to review the matching stage. In Cut, expand **Move, home & set work zero** for the permitted controls. Hold, Disarm and STOP / RESET stay on the bottom bar; the physical emergency stop remains independent of software.
 
 ## Optional local AI
 

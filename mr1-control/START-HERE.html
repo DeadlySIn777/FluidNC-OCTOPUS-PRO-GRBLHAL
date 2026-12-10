@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <title>MR-1 shop guide · Wire, set up and cut</title>
+  <style>
+    :root { --ink:#172d35; --muted:#40565e; --accent:#006557; --line:#b4c5c6; --paper:#fff; --wash:#edf5f1; --warn:#80390f; }
+    * { box-sizing:border-box; }
+    body { margin:0; color:var(--ink); background:#e8eeef; font:16px/1.42 "Segoe UI",Arial,sans-serif; }
+    main { max-width:880px; margin:26px auto; }
+    .sheet { background:var(--paper); padding:34px 42px; margin:0 0 24px; border:1px solid var(--line); border-radius:12px; }
+    header, footer, .links { display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:6px 20px; }
+    header { padding-bottom:9px; border-bottom:3px solid var(--ink); color:var(--accent); font-size:.8em; font-weight:700; letter-spacing:.11em; text-transform:uppercase; }
+    footer { margin-top:16px; padding-top:9px; border-top:1px solid var(--line); color:var(--muted); font-size:.82em; }
+    h1, h2, h3, p, ul, ol { margin:0; }
+    h1, .page-title { font-size:2em; letter-spacing:-.035em; line-height:1.1; margin:16px 0 9px; }
+    h2 { font-size:1.28em; line-height:1.2; margin:19px 0 7px; }
+    h3 { font-size:1em; margin:0 0 4px; }
+    p + p, li + li { margin-top:5px; }
+    ul, ol { padding-left:1.35em; }
+    li::marker { font-weight:700; color:var(--accent); }
+    a { color:#005b72; text-underline-offset:3px; text-decoration-thickness:1.5px; }
+    a:focus-visible { outline:3px solid #bd5c16; outline-offset:3px; }
+    code, .pin, .formula { font-family:Consolas,"Courier New",monospace; font-size:.93em; overflow-wrap:anywhere; }
+    .launch, .formula { padding:11px 14px; background:var(--wash); border-left:4px solid var(--accent); margin:10px 0; }
+    .launch code { display:block; font-size:1.15em; font-weight:700; letter-spacing:.01em; }
+    .links { justify-content:flex-start; margin:9px 0; font-size:.94em; font-weight:600; }
+    .pair { display:grid; grid-template-columns:1fr 1fr; gap:18px; margin:10px 0; }
+    .pair > div { border-top:2px solid var(--accent); padding-top:7px; }
+    .pair > .stock { border-color:var(--warn); }
+    .stock h3, .warn { color:var(--warn); }
+    .subtle, .fine { color:var(--muted); font-size:.91em; }
+    .subtle { margin-top:7px; }
+    table { width:100%; margin:9px 0; border-collapse:collapse; font-size:.95em; font-variant-numeric:tabular-nums; }
+    th, td { border-bottom:1px solid var(--line); padding:5px 8px; text-align:left; }
+    thead th { border-top:1px solid var(--ink); border-bottom:1px solid var(--ink); font-size:.86em; letter-spacing:.025em; }
+    tbody th { font-weight:600; }
+    .worksheet th:not(:first-child), .worksheet td { border-left:1px solid var(--line); text-align:center; }
+    .worksheet td { height:1.9em; }
+    .worksheet th:first-child { width:33%; }
+    .formula { font-weight:700; }
+    .task { color:var(--accent); font-weight:700; }
+    .small { font-size:.93em; }
+    @media screen and (max-width:650px) {
+      main { margin:0; }
+      .sheet { border:0; border-radius:0; padding:20px 16px; margin:0 0 12px; }
+      .pair { grid-template-columns:1fr; gap:12px; }
+      table { font-size:.87em; }
+      th, td { padding:6px 3px; }
+      h1, .page-title { font-size:1.7em; }
+    }
+    @page { margin:11mm; }
+    @media print {
+      body { font:10pt/1.22 Arial,sans-serif; color:#101d22; background:white; }
+      main { max-width:none; margin:0; }
+      .sheet { border:0; border-radius:0; padding:0; margin:0; }
+      .sheet + .sheet { break-before:page; page-break-before:always; }
+      header { padding-bottom:5pt; }
+      h1, .page-title { margin:7pt 0 4pt; font-size:19pt; }
+      h2 { margin:8pt 0 4pt; font-size:13pt; break-after:avoid; }
+      h3, .links, .subtle, footer { margin-top:4pt; }
+      p + p, li + li { margin-top:3pt; }
+      table, .launch, .pair, .formula { margin:5pt 0; break-inside:avoid; }
+      .pair { gap:13pt; }
+      th, td { padding:2.5pt 5pt; }
+      .launch, .formula { padding:5pt 8pt; }
+      .worksheet td { height:17pt; }
+      .worksheet th:first-child { width:25%; }
+      footer { margin-top:8pt; padding-top:5pt; }
+      a { color:inherit; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <article class="sheet" aria-labelledby="wire">
+    <header><span>Langmuir MR-1 · Shop guide</span><span>01 / 02 · Wire</span></header>
+    <h1 id="wire">Start with the four home switches</h1>
+    <p>Octopus Pro V1.1 · STM32F429ZGT6 · grblHAL · four CL57T V4.1 drives</p>
+    <div class="launch">
+      <p>Extract the whole ZIP to a new Windows folder. Double-click the launcher below.</p>
+      <code>START-MR1-NATIVE.cmd</code>
+      <p class="fine">No separate install. The controller starts disconnected. For an update, follow page 2 first.</p>
+    </div>
+    <nav class="links" aria-label="Offline references">
+      <a href="dist/wiring/visual/index.html">Open the illustrated wiring guide</a>
+      <a href="dist/firmware/octopus-pro-v1.1-f429-mr1/README.txt">Read the board-only flash instructions</a>
+    </nav>
+    <p class="fine">MR1H requires the exact board above and the stock 32 KiB SD bootloader. The installed image is unverified. Before flashing, follow the linked instructions to disconnect machine power, external loads and field wiring.</p>
+
+    <h2>Identify the switch before connecting it</h2>
+    <p>Power off, unplug the harness and trace each lead. Two wires alone cannot identify a dry contact. Find any shared Y2/Z junction and separate Z from Y-right. Each needs its own signal.</p>
+    <div class="pair small">
+      <div>
+        <h3>Verified bare NC contact</h3>
+        <p>Verify continuity released and open circuit pressed, with meter leads both ways. Confirm there are no electronics or stock power connections. Use SIG and controller GND with the specified input protection.</p>
+      </div>
+      <div class="stock">
+        <h3>Stock, powered or unidentified limit</h3>
+        <p>Treat stock limits as powered until traced. Keep them off raw Octopus inputs. Powered channels need a qualified isolated conditioner. Its controller side goes to the pins below. Never put stock 5 V on SIG.</p>
+      </div>
+    </div>
+    <table aria-label="Four independent home switch connections">
+      <thead><tr><th scope="col">Switch</th><th scope="col">Signal</th><th scope="col">MCU</th><th scope="col">Return</th><th scope="col">5 V</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">X</th><td class="pin">STOP0 SIG</td><td class="pin">PG6</td><td>Controller GND</td><td>Empty</td></tr>
+        <tr><th scope="row">Y-left</th><td class="pin">STOP1 SIG</td><td class="pin">PG9</td><td>Controller GND</td><td>Empty</td></tr>
+        <tr><th scope="row">Z</th><td class="pin">STOP2 SIG</td><td class="pin">PG10</td><td>Controller GND</td><td>Empty</td></tr>
+        <tr><th scope="row">Y-right</th><td class="pin">STOP3 SIG</td><td class="pin">PG11</td><td>Controller GND</td><td>Empty</td></tr>
+      </tbody>
+    </table>
+
+    <h2>Watch one input change at a time</h2>
+    <p>Isolate motion and spindle power. Keep outputs off and the machine disarmed. Select the port and <span class="task">Connect read-only</span>. In Wire, select All home switches released and <span class="task">Capture these levels</span>. Hold one switch, select its label and capture again. Release it and verify the baseline before the next switch.</p>
+    <table class="worksheet" aria-label="Record HIGH or LOW for each observed switch condition">
+      <thead><tr><th scope="col">Record HIGH or LOW</th><th scope="col">X</th><th scope="col">Y-left</th><th scope="col">Z</th><th scope="col">Y-right</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">All released</th><td></td><td></td><td></td><td></td></tr>
+        <tr><th scope="row">X held</th><td></td><td></td><td></td><td></td></tr>
+        <tr><th scope="row">Y-left held</th><td></td><td></td><td></td><td></td></tr>
+        <tr><th scope="row">Z held</th><td></td><td></td><td></td><td></td></tr>
+        <tr><th scope="row">Y-right held</th><td></td><td></td><td></td><td></td></tr>
+      </tbody>
+    </table>
+    <p class="small">Compare with all released. Only the held switch’s column should change. Wrong column suggests swapped leads. Multiple changes suggest sharing. No change means check the contact, return and input. UNKNOWN needs a fresh MR1H report.</p>
+    <p class="subtle">Save the input log. These levels alone cannot prove voltage, polarity, stop performance or commissioning.</p>
+    <footer><span>MR-1 · Private engineering build</span><span>Print both pages at normal scale</span></footer>
+  </article>
+
+  <article class="sheet" aria-labelledby="setup">
+    <header><span>Langmuir MR-1 · Shop guide</span><span>02 / 02 · Setup and cut</span></header>
+    <h2 class="page-title" id="setup">Measure travel before the first job</h2>
+    <p class="warn">Before enabling a motor, verify the physical E-stop independently removes motion and spindle energy. The screen’s STOP / RESET cannot replace that circuit.</p>
+    <h2>Work through Setup in order</h2>
+    <ol>
+      <li><span class="task">Power &amp; identity.</span> Check the board, firmware record, supplies, stop circuit, drive alarms and settings.</li>
+      <li><span class="task">Motor response.</span> Verify direction uncoupled. Y jog drives both motors. Check each Y channel separately using the wiring guide. End the stage and restore the temporary homing profile before coupled work.</li>
+      <li><span class="task">Home &amp; square.</span> In the approved homing stage, verify Z, X, both Y sides, squaring and mismatch response.</li>
+      <li><span class="task">Travel &amp; calibration.</span> Measure a permitted jog independently. Select the axis. Enter both distances as positive millimetres, check direction separately and choose Calculate candidate.</li>
+    </ol>
+    <p class="formula">New steps/mm = current steps/mm × commanded mm ÷ measured mm</p>
+    <table class="worksheet" aria-label="Travel measurement worksheet">
+      <thead><tr><th scope="col">Axis / setting</th><th scope="col">Current steps/mm</th><th scope="col">Commanded mm</th><th scope="col">Measured mm</th><th scope="col">New steps/mm</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">X · $100</th><td></td><td></td><td></td><td></td></tr>
+        <tr><th scope="row">Y · $101</th><td></td><td></td><td></td><td></td></tr>
+        <tr><th scope="row">Z · $102</th><td></td><td></td><td></td><td></td></tr>
+      </tbody>
+    </table>
+    <p class="small">Calculation writes nothing. For a correction, end the test, restore any temporary homing profile, disarm, disconnect and reconnect unhomed. Open <span class="task">Apply a measured correction</span>. Confirm the machine and review both scales. The limit is 5% from both current and original values. Choose <span class="task">Apply and verify scale</span>, re-home and remeasure. If interrupted, use Restore and verify original scale on the same machine.</p>
+    <p class="subtle">End each test stage. Record the actual result, measurement, instrument and evidence file. While stopped and disarmed, use Save and load evidence, then Show next required check.</p>
+
+    <h2>Review the program and run it clear of the work</h2>
+    <ol>
+      <li>Finish <span class="task">Probe &amp; setter</span> and <span class="task">Spindle &amp; coolant</span>. Verify work zero, tool reach, stock and clamps in person.</li>
+      <li>In Cut, select <span class="task">Spindle-off air-run source</span> before loading the spindle-off file. Check XY, XZ, YZ, rapids, depths and omitted moves in the source. Use the approved air-run stage with cutting outputs off. Record the result.</li>
+      <li>Once eligible for a controlled trial, switch to cutting mode. Load and review the cutting file. Recheck zero and clearance before <span class="task">Run reviewed program</span>. Record the trial and finish the release checks.</li>
+    </ol>
+
+    <h2>Update, back up or diagnose a startup problem</h2>
+    <p class="small">Choose <span class="task">Export saved evidence</span> and keep the original photos and logs. Disconnect the stopped controller. In Setup, open <span class="task">Test controls, recovery &amp; saved records</span> (formerly Commissioning &amp; recovery). Choose <span class="task">Close local service</span>. Closing the browser leaves the service running.</p>
+    <p class="small">Copy <code>%LOCALAPPDATA%\MR1-Control\journal\native</code> for backup. Leave the original in place. Extract the new ZIP to a fresh folder and run its launcher under the same Windows account. Review any profile mismatch in Setup.</p>
+    <p class="small">If startup fails, double-click <code>DIAGNOSE-MR1.cmd</code>. Follow the first failed check and save the report if needed. This check neither starts a service nor connects to the machine.</p>
+    <footer><span>Optional AI uses an installed local Ollama model while disarmed. The machine runs without AI or credits.</span></footer>
+  </article>
+</main>
+</body>
+</html>

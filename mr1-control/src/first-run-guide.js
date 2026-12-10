@@ -130,15 +130,15 @@ export function buildFirstRunGuide(snapshot = null) {
     nextAction = action('import-qualification', 'Import the completed commissioning record',
       'The staged evidence is complete. Use the existing production qualification import to bind it to this connection.', 'commissioning');
   } else if (!evidenceLoaded) {
-    nextAction = action('import-evidence', 'Import the checks already completed',
-      'Use the existing commissioning record and evidence import. Wiring notes and local checkboxes are preparation only.', 'commissioning');
+    nextAction = action('import-evidence', 'Record or load your setup checks',
+      'Choose the task you completed and save its actual result. If you already have a record, import it here and load it for review.', 'commissioning');
   } else if (!access || stages.length === 0) {
     nextAction = action('read-evidence', 'Read the current commissioning status',
       'The native service has not supplied stage eligibility for the current evidence and connection.', 'commissioning');
   } else if (eligible('cut-trial') || eligible('air-run')) {
     const nextStage = eligible('cut-trial') ? 'cut-trial' : 'air-run';
     const suitableProgram = state.program && state.job?.state === 'loaded'
-      && (nextStage !== 'air-run' || state.program.airRun === true);
+      && state.program.airRun === (nextStage === 'air-run');
     nextAction = suitableProgram
       ? action('review-trial', `Review ${stage(nextStage).title}`,
         'The native policy accepts the prerequisites. Review physical preparation and the exact loaded program in the existing stage control.', 'commissioning', { stageId: nextStage })

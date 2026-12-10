@@ -16,6 +16,7 @@ import { planNativeWorkflow, executeNativeWorkflow } from './native-workflows.mj
 import { verifyNativeFirmware } from './native-firmware.mjs';
 import { createMachineHelp } from './machine-help.mjs';
 import { createNativeCalibration } from './native-calibration.mjs';
+import { captureInstallationIdentity } from '../tools/installation-identity.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.txt': 'text/plain; charset=utf-8', '.glb': 'model/gltf-binary', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.jpg': 'image/jpeg', '.bin': 'application/octet-stream' };
@@ -37,6 +38,7 @@ const rejectedSession = message => Object.assign(new Error(message), { sessionRe
 export async function createNativeServer(options = {}) {
   const webRoot = resolve(options.webRoot ?? resolve(ROOT, 'dist'));
   const firmwareArtifact = await verifyNativeFirmware(webRoot);
+  const installationIdentity = await captureInstallationIdentity({ appRoot:ROOT });
   const profile = options.profile ?? JSON.parse(await readFile(resolve(ROOT, 'service/profiles/mr1-settings.json'), 'utf8'));
   const listPorts = options.listPorts ?? (async () => (await import('serialport')).SerialPort.list());
   const portFactory = options.portFactory ?? (async path => {
@@ -65,6 +67,7 @@ export async function createNativeServer(options = {}) {
   let origin;
   const leaseMs = options.leaseMs ?? 4000;
   const startedAt = new Date().toISOString();
+  const observationSession = randomBytes(12).toString('hex');
   const emit = (type, payload) => {
     const event = `event: ${type}\ndata: ${JSON.stringify(payload)}\n\n`;
     for (const client of clients) {
@@ -163,9 +166,15 @@ export async function createNativeServer(options = {}) {
       const url = new URL(req.url, origin);
       if (url.pathname.startsWith('/api/') || ['/events', '/health', '/controller/preflight', '/latency/ping', '/optimize/fission', '/journal/export', '/journal/configuration'].includes(url.pathname)) {
         if (req.method === 'GET') {
+          if (url.pathname === '/api/startup') return json(res, 200, {
+            protocol:'mr1-native-startup-v1', installationRoot:ROOT, installationIdentity,
+            processId:process.pid, startedAt, dataDirectory:journalDirectory,
+          });
           if (url.pathname === '/api/help/models') return json(res, 200, await machineHelp.models());
           if (url.pathname === '/api/ports') return json(res, 200, await listPorts());
-          if (url.pathname === '/api/state') return json(res, 200, { ...controller.snapshot(), journalReady, reconciliation, qualification, firmwareArtifact, commissioning: commissioning.snapshot(), calibration: calibration.snapshot(), installationRoot: ROOT });
+          if (url.pathname === '/api/state') return json(res, 200, { ...controller.snapshot(),
+            connectionId:controller.connected ? observationSession + ':' + controller.generation : null,
+            journalReady, reconciliation, qualification, firmwareArtifact, commissioning: commissioning.snapshot(), calibration: calibration.snapshot(), installationRoot: ROOT });
           if (url.pathname === '/health') return json(res, 200, bridge());
           if (url.pathname === '/controller/preflight') return json(res, 200, controller.preflight ?? pendingControllerPreflight('DISCONNECTED'));
           if (url.pathname === '/latency/ping') return json(res, 200, { protocol: 'mr1-latency-ping-v1', serverReceivedEpochMs: requestReceivedEpochMs,

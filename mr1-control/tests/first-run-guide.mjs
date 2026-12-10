@@ -112,6 +112,8 @@ test('air-run and cut-trial require a reviewed file and remain trials', () => {
   air.program = { name: 'air.nc', airRun: true };
   assert.equal(buildFirstRunGuide(air).nextAction.id, 'review-trial');
   const cut = snapshot('cut-trial');
+  cut.program = {name:'previous-air.nc', airRun:true}; cut.job.state = 'loaded';
+  assert.equal(buildFirstRunGuide(cut).nextAction.id, 'load-trial');
   cut.program = { name: 'cut.nc', airRun: false }; cut.job.state = 'loaded';
   view = buildFirstRunGuide(cut);
   assert.equal(view.nextAction.stageId, 'cut-trial');

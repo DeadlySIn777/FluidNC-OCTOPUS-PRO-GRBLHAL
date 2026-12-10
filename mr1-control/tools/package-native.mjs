@@ -19,10 +19,10 @@ if (!destination || !isOutsideDirectory(app, destination)) throw new Error('Spec
 // Never delete or replace an existing package; use a new directory per build.
 await mkdir(destination);
 for (const name of ['dist', 'src', 'service', 'post-processors']) await cp(join(app, name), join(destination, name), { recursive: true });
-for (const name of ['package.json', 'package-lock.json', 'START-HERE.md', 'NATIVE_CONTROL.md', 'THIRD-PARTY-NOTICES.md', 'index.html', 'start.html', 'vite.config.js']) await cp(join(app, name), join(destination, name));
-for (const name of ['START-MR1-NATIVE.cmd', 'START-MR1-NATIVE.ps1']) await cp(join(app, 'portable', name), join(destination, name));
+for (const name of ['package.json', 'package-lock.json', 'START-HERE.md', 'START-HERE.html', 'NATIVE_CONTROL.md', 'THIRD-PARTY-NOTICES.md', 'index.html', 'start.html', 'vite.config.js']) await cp(join(app, name), join(destination, name));
+for (const name of ['START-MR1-NATIVE.cmd', 'START-MR1-NATIVE.ps1', 'DIAGNOSE-MR1.cmd']) await cp(join(app, 'portable', name), join(destination, name));
 await mkdir(join(destination, 'tools'));
-for (const name of ['check-installation.mjs', 'path-containment.mjs']) await cp(join(app, 'tools', name), join(destination, 'tools', name));
+for (const name of ['check-installation.mjs', 'path-containment.mjs', 'installation-identity.mjs', 'startup-diagnostics.mjs']) await cp(join(app, 'tools', name), join(destination, 'tools', name));
 await mkdir(join(destination, 'runtime'));
 await cp(process.execPath, join(destination, 'runtime', 'node.exe'));
 const copied = new Map();

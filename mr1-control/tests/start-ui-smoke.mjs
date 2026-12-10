@@ -66,6 +66,7 @@ try {
   await page.waitForFunction(()=>document.querySelector('#position-x').textContent==='-100.000');
   assert.equal(await page.locator('[data-command="arm"]').isDisabled(),true,'a passing firmware check alone grants no motion');
   await page.locator('[data-view="setup"]').click();
+  await page.locator('[data-setup-group="travel"]').click();
   assert.equal(await page.locator('#scale-current').inputValue(),'320');
   await page.locator('#scale-commanded').fill('10'); await page.locator('#scale-measured').fill('9.9');
   const commandsBefore=requests.filter(r=>r.path==='/api/command').length;
@@ -80,10 +81,11 @@ try {
   live=true;
   state.motionQualified=true;
   await page.locator('[data-view="cut"]').click();
-  await page.locator('#native-file').setInputFiles({name:'synthetic-air-run.nc',mimeType:'text/plain',buffer:Buffer.from('G21 G90 G94\nG17 G54\nG0 X0 Y0 Z5\nG1 X10 Y0 F100\nG1 X10 Y10\nG1 X0 Y10\nG1 X0 Y0\nM5\nM9\nM30')});
+  await page.locator('#native-file').setInputFiles({name:'synthetic-cut.nc',mimeType:'text/plain',buffer:Buffer.from('G90 G94\nG17\nG21\nG40 G49 G80\nM5 M9\nG53 G0 Z-2\nT1\nM0\nS2000 M3\nG54\nG0 X2 Y3\nG0 Z5\nG1 Z-1 F100\nG1 X12 Y3 F200\nG2 X12 Y13 I0 J5\nG1 X2 Y13\nG1 X2 Y3\nG0 Z5\nM5 M9\nG53 G0 Z-2\nM30')});
   await page.waitForFunction(()=>!document.querySelector('#preview-reviewed').disabled);
-  await page.waitForFunction(()=>document.querySelector('.native-program').textContent.includes('synthetic-air-run.nc'));
+  await page.waitForFunction(()=>document.querySelector('.native-program').textContent.includes('synthetic-cut.nc'));
   assert.equal(await page.locator('#path-preview path').count(),2);
+  await page.locator('.motion-drawer > summary').click();
   await page.locator('#native-clear').check(); await page.locator('[data-command="arm"]').click();
   await page.getByText('Controller armed',{exact:true}).waitFor();
   assert.equal(await page.locator('[data-command="run"]').isDisabled(),true,'arming never bypasses file review');

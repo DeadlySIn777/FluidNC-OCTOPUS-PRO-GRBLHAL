@@ -4,7 +4,7 @@ import { mountNativeWorkflowControls } from './native-workflow-panel.js';
 import { mountNativeWiringControls } from './native-wiring-panel.js';
 import { createNativeServiceLink } from './native-service-link.js';
 
-export function mountNativeControlPanel({ loadPreview, connectTelemetry, onState = () => {}, onUnavailable = () => {}, getReviewedSource, container = null }) {
+export function mountNativeControlPanel({ loadPreview, connectTelemetry, onState = () => {}, onUnavailable = () => {}, getReviewedSource, onFileSelected = () => {}, container = null }) {
   if (!container && new URLSearchParams(location.search).get('native') !== '1') return;
   let snapshot = null;
   let serviceStopped = false;
@@ -217,13 +217,23 @@ export function mountNativeControlPanel({ loadPreview, connectTelemetry, onState
   for (const control of panel.querySelectorAll('[data-zero]')) control.onclick = () => act(() => request('/api/command', { action: 'zero', axis: control.dataset.zero, wcs: $('#native-wcs').value }));
   for (const control of panel.querySelectorAll('[data-outputs]')) control.onclick = () => act(() => request('/api/command', { action: 'outputs', spindle: control.dataset.outputs, rpm: control.dataset.outputs === 'off' ? 0 : Number($('#native-rpm').value), coolant: control.dataset.outputs === 'off' ? 'off' : $('#native-coolant').value }));
   $('[data-probe]').onclick = () => act(() => request('/api/command', { action: 'probe', axis: $('#native-probe-axis').value.toLowerCase(), sensor: Number($('#native-probe-input').value), distance: Number($('#native-probe-distance').value), confirmedSpindleStopped: $('#native-probe-clear').checked }));
-  $('#native-file').onchange = () => act(async () => {
+  let fileSelection = 0;
+  $('#native-file').onchange = () => {
     const file = $('#native-file').files[0]; if (!file) return;
-    if (file.size > 5 * 1024 * 1024) throw new Error('Program exceeds 5 MB.');
-    const source = await file.text();
-    const reviewed = await loadPreview(source, file.name);
-    await request('/api/program', { source: reviewed, name: file.name, airRun: $('#native-air-run').checked });
-  });
+    const selection = ++fileSelection, airRun = $('#native-air-run').checked;
+    $('#native-file').value = ''; // Selecting the same file again after an edit must trigger a fresh review.
+    // A failed read or oversized replacement must retire the previous review too.
+    onFileSelected(file.name);
+    const stillSelected = () => {
+      if (selection !== fileSelection || airRun !== $('#native-air-run').checked) throw new Error('File or program mode changed. Choose the intended file again.');
+    };
+    return act(async () => {
+      if (file.size > 5 * 1024 * 1024) throw new Error('Program exceeds 5 MB.');
+      const source = await file.text(); stillSelected();
+      const reviewed = await loadPreview(source, file.name); stillSelected();
+      await request('/api/program', { source: reviewed, name: file.name, airRun });
+    });
+  };
   // A held jog is never generated here: each click is one bounded increment.
   // A lost operator heartbeat stops/disarms on the server, including tab closure.
   // The worker keeps the lease while this page is hidden; the page poll refreshes

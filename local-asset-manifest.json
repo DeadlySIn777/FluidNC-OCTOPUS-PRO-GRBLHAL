@@ -11,9 +11,9 @@
         ".pio/build/btt_octopus_pro_f429_mr1/firmware.bin",
         "firmware.bin"
       ],
-      "bytes": 221864,
-      "sha256": "d7960ef8e277e254b89c14d3cb066f6fc53dccc2b0c211dd13ceb18560b1c5d1",
-      "reason": "Distinct private uncommissioned MR1F candidate, reproduced in two clean builds. Exact bytes are required for native startup; this does not verify on-device flash or physical commissioning."
+      "bytes": 222320,
+      "sha256": "a5023168d1c17cdf537881e4d298785568e99bae61574ee6f7ae9e7fe40f2af9",
+      "reason": "Distinct private uncommissioned MR1H candidate with independent home-input diagnostics, reproduced in two clean builds. Exact bytes are required for native startup; this does not verify on-device flash or physical commissioning."
     },
     {
       "id": "mr1-model",
